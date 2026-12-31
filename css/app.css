@@ -1,0 +1,678 @@
+/* 01. Paleta. Oro reservado a acciones y los detalles pedidos. */
+/* Lora (SIL OFL 1.1, fonts/LORA-LICENCIA-OFL.txt): la misma letra de títulos en todos los equipos y en las portadas. */
+@font-face { font-family:"Lora"; src:url("../fonts/lora-latin-400-normal.woff2") format("woff2"); font-weight:400; font-style:normal; font-display:swap; }
+:root { color-scheme:dark; --space:#060A13; --surface:#121926; --ivory:#EAEFF8; --muted:#94A3B8; --gold:#E1B354; --line:rgba(148,163,184,.19); --sans:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; --serif:"Lora","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--space); color:var(--ivory); font-family:var(--sans); font-size:1rem; line-height:1.6; }
+button,input,textarea { font:inherit; color:inherit; }
+button,a { -webkit-tap-highlight-color:transparent; }
+button { cursor:pointer; }
+a { color:inherit; text-decoration:none; }
+h1,h2,h3,p { overflow-wrap:break-word; }
+:focus-visible { outline:2px solid var(--ivory); outline-offset:3px; }
+/* Safari marca el foco inicial de los diálogos aunque se abran con el dedo. Con teclado, el foco siempre se ve. */
+.using-pointer :focus-visible:not(input,textarea,select) { outline:none; }
+h1:focus,main:focus { outline:none; } /* reciben el foco al cambiar de pantalla, no son controles */
+::selection { background:#35415B; color:var(--ivory); }
+.skip-link { position:absolute; top:0; transform:translateY(-101%); /* según su alto: con letra grande no asoma */ left:16px; z-index:30; padding:12px; background:var(--ivory); color:var(--space); }
+.skip-link:focus { top:12px; transform:none; }
+.visually-hidden { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* 02. Navegación: barra fija abajo. El margen inferior respeta la zona del gesto de inicio del iPhone. */
+:root { --safe-top:env(safe-area-inset-top,0px); --tabbar:62px; --safe-bottom:env(safe-area-inset-bottom,0px); --safe-y:calc(var(--safe-top) + var(--safe-bottom)); --bar:calc(var(--tabbar) + var(--safe-bottom)); } /* --bar: alto real, lo mide js/app.js porque crece con la letra */
+html { scroll-padding-bottom:calc(var(--bar) + 12px); } /* lo que recibe el foco no queda detrás de la barra */
+@media(min-width:900px) { html { scroll-padding:calc(var(--bar) + 12px) 0 12px; } } /* ahí la barra está arriba */
+.tabbar { position:fixed; z-index:20; left:0; right:0; bottom:0; display:flex; padding:0 max(8px,env(safe-area-inset-right,0px)) var(--safe-bottom) max(8px,env(safe-area-inset-left,0px)); background:#0D1320; border-top:1px solid #2A3344; }
+.tab { flex:1 1 0; min-width:min-content; /* iguales, salvo que la letra grande pida más lugar */ min-height:var(--tabbar); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:4px 2px; border-top:3px solid transparent; color:#A3B1C6; font-size:.8125rem; font-weight:500; line-height:1.2; text-align:center; }
+.tab span { max-width:100%; }
+.tab[aria-current] { color:var(--gold); border-top-color:var(--gold); font-weight:600; }
+@media(hover:hover) { .tab:hover:not([aria-current]) { color:var(--ivory); } }
+.tab:focus-visible { outline-offset:-4px; }
+.icon { flex:none; width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.chevron { flex:none; width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+
+/* 03. Pantallas: una columna corta, con los mismos bloques en todas. */
+main { padding:calc(26px + var(--safe-top)) 20px calc(var(--bar) + 28px); }
+main { position:relative; }
+/* Dentro de otra app que pone su barra arriba (en el iPhone, la de Claude): esa app corre la página y además informa el margen, y el espacio
+   de arriba se sumaba dos veces. Lo fijo no se corre: ahí se desplaza main, en vez de la página. La clase la pone js/app.js. */
+#top-inset { position:fixed; top:0; left:0; width:1px; height:env(safe-area-inset-top,0px); visibility:hidden; pointer-events:none; }
+@media(max-width:899px) { .under-bar main { position:fixed; inset:0; overflow:hidden auto; overscroll-behavior:contain; scroll-padding-bottom:calc(var(--bar) + 12px); } }
+.app-info { position:absolute; z-index:1; top:calc(22px + var(--safe-top)); right:max(10px,calc(50% - 310px)); display:grid; place-items:center; width:44px; height:44px; border-radius:50%; color:var(--muted); }
+.app-info[hidden] { display:none; }
+@media(hover:hover) { .app-info:hover { color:var(--ivory); } }
+.app-info svg { width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; }
+.view:not([data-parent]) > h1 { padding-right:44px; }
+.view { scroll-margin-top:200px; /* al entrar o recargar en una pantalla, el título no queda cortado */ display:flex; flex-direction:column; gap:18px; width:min(100%,600px); margin-inline:auto; }
+h1 { margin:0; font-family:var(--serif); font-weight:400; font-size:min(clamp(1.75rem,7.7vw,2.25rem),(100vw - 84px) / 6.25); /* con letra grande, hasta donde «Meditaciones» entra entera */ line-height:1.2; letter-spacing:-.01em; text-wrap:balance; }
+h2 { margin:0; font-family:var(--serif); font-weight:400; font-size:1.375rem; line-height:1.3; }
+.label { font-family:inherit; font-size:.9375rem; font-weight:600; line-height:1.4; }
+.lead { margin:-10px 0 0; color:var(--muted); }
+.meta { margin:0; color:var(--muted); font-size:.9375rem; }
+.note { margin:0; color:var(--muted); font-size:.9375rem; }
+.eyebrow { margin:0; color:var(--gold); font-size:.875rem; }
+.stack { display:flex; flex-direction:column; gap:10px; }
+.card { background:var(--surface); border:1px solid #2A3344; border-radius:16px; overflow:hidden; }
+.card-body { display:flex; flex-direction:column; gap:10px; padding:16px; }
+.button,.secondary-button { display:flex; align-items:center; justify-content:center; width:100%; min-height:52px; padding:10px 18px; border-radius:10px; font-size:1.0625rem; line-height:1.3; text-align:center; }
+.button { border:1px solid var(--gold); background:var(--gold); color:var(--space); font-weight:600; }
+@media(hover:hover) { .button:hover { background:#EBC16A; border-color:#EBC16A; } }
+.button-subtle { background:rgba(225,179,84,.07); color:var(--gold); border-color:rgba(225,179,84,.55); }
+@media(hover:hover) { .button-subtle:hover { background:rgba(225,179,84,.14); border-color:var(--gold); } }
+.secondary-button { border:1px solid #5B6982; background:transparent; color:var(--ivory); font-weight:500; }
+@media(hover:hover) { .secondary-button:hover { border-color:var(--muted); background:rgba(234,239,248,.04); } }
+.text-button { min-height:44px; padding:0; border:0; background:none; color:var(--gold); font-size:inherit; text-decoration:underline; text-underline-offset:4px; }
+.back { align-self:flex-start; display:inline-flex; align-items:center; gap:4px; min-height:44px; margin:-10px 0 -8px -6px; padding-right:12px; color:var(--gold); }
+.back[hidden] { display:none; }
+#perfil > .back:not([hidden]) ~ .lead { display:none; } /* con «Volver» arriba, la lista de abajo sigue entrando entera sobre la barra */
+.row { display:flex; align-items:center; gap:14px; width:100%; min-height:64px; padding:10px 14px; border:1px solid #2A3344; border-radius:12px; background:var(--surface); color:var(--ivory); text-align:left; line-height:1.35; }
+.row .icon { width:26px; height:26px; color:var(--gold); }
+.row .chevron,.list-item .chevron { color:var(--muted); }
+@media(hover:hover) { .row:hover,.list-item:hover,.progress-card:hover { background:#182134; } }
+.row-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.row-title { font-size:1.0625rem; font-weight:500; }
+.row-sub { color:var(--muted); font-size:.875rem; }
+.list-item { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:50px; padding:10px 16px; border:0; border-top:1px solid #2A3344; background:transparent; color:var(--ivory); font-size:1rem; line-height:1.35; text-align:left; }
+.list { padding-top:0; }
+.list-item:first-child { border-top:0; }
+.list-item:focus-visible { outline-offset:-3px; }
+.option-group { min-width:0; margin:0; padding:0; border:0; display:flex; flex-wrap:wrap; gap:8px; }
+.option-group legend { margin-bottom:12px; padding:0; font-size:.9375rem; font-weight:600; }
+.option-chip { min-width:46px; min-height:46px; padding:8px 15px; border:1px solid #5B6982; border-radius:10px; background:transparent; color:var(--ivory); }
+.option-chip[aria-pressed="true"] { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); background:#2B2616; color:var(--gold); font-weight:600; }
+@media(hover:hover) { .option-chip:hover:not([aria-pressed="true"]) { border-color:var(--ivory); } }
+.filters { display:flex; flex-wrap:wrap; gap:8px; }
+
+/* 04. Hoy. */
+/* La portada usa el alto que sobra, sin empujar «Empezar» debajo de la barra. */
+.cover { position:relative; overflow:hidden; background:#0D1320; }
+.cover-still,.cover-canvas { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; }
+.cover-still { transform-origin:bottom; animation:cover-in 1.4s ease-out; }
+.cover.animated .cover-still { animation:fade-in .5s ease-out; } /* ya se mueve sola: sin acercamiento */
+.cover-canvas { opacity:0; transition:opacity .8s ease-out; }
+.cover-canvas.ready { opacity:1; }
+.cover-pause { position:absolute; right:0; bottom:0; display:flex; align-items:flex-end; min-width:44px; min-height:44px; padding:8px; border:0; background:none; color:var(--ivory); } /* se toca en 44 px, se ve más chico */
+.cover-pause span { padding:5px 11px; border-radius:16px; background:rgba(6,10,19,.78); font-size:.8125rem; font-weight:500; line-height:1.4; white-space:nowrap; }
+@media(hover:hover) { .cover-pause:hover span { background:rgb(6,10,19); } }
+.cover:has(.cover-pause:not([hidden])) .cover-credit { bottom:46px; }
+.cover-credit { position:absolute; left:8px; bottom:8px; max-width:calc(100% - 16px); padding:3px 8px; border-radius:6px; background:rgba(6,10,19,.78); color:var(--ivory); font-size:.75rem; line-height:1.4; text-align:left; }
+/* Si no llega a 96 px sería una franja que no se entiende: no se muestra (el producto da 0 o un número enorme). En rem: con letra grande cede su lugar al botón. */
+.today-cover { height:clamp(0px,(100vh - var(--safe-y) - 33.7rem) * 999,clamp(96px,100vh - var(--safe-y) - 518px,200px)); height:clamp(0px,(100svh - var(--safe-y) - 33.7rem) * 999,clamp(96px,100svh - var(--safe-y) - 518px,200px)); }
+@media(min-width:500px) and (max-width:899px) { .today-cover { height:clamp(0px,(100vh - var(--safe-y) - 34.95rem) * 999,clamp(116px,100vh - var(--safe-y) - 518px,200px)); } }
+@keyframes cover-in { from { opacity:0; transform:scale(1.04); } }
+.today-actions { display:flex; flex-direction:column; gap:10px; margin-top:4px; }
+.today-repeat { margin:0; padding:10px 14px; border:1px solid rgba(225,179,84,.45); border-radius:8px; font-size:.9375rem; }
+.progress-card { display:flex; flex-wrap:wrap; align-items:center; gap:16px; padding:14px 16px; }
+.mini-spiral { flex:none; width:76px; height:76px; fill:none; stroke-linecap:round; }
+/* #5B6982: contraste 3:1 con el fondo de la tarjeta, el mínimo para un gráfico. */
+.mini-track { stroke:#5B6982; stroke-width:2.4; }
+.mini-fill { stroke:var(--gold); stroke-width:5; }
+.mini-spiral circle { fill:var(--gold); }
+.progress-text { flex:1 1 7.5rem; display:flex; flex-direction:column; gap:2px; color:var(--muted); font-size:.9375rem; }
+.progress-text strong { color:var(--ivory); font-size:1.25rem; font-weight:500; }
+.progress-card.complete { flex-direction:column; padding:18px; text-align:center; }
+.progress-card.complete .progress-text { flex:none; }
+.progress-card.complete .mini-spiral { width:clamp(76px,100svh - 33.5rem,190px); height:clamp(76px,100svh - 33.5rem,190px); }
+@media(max-width:899px) and (max-height:600px) { .progress-card.complete { flex-direction:row; padding:12px 16px; text-align:left; } .progress-card.complete .progress-text { flex:1 1 7.5rem; } }
+@media(max-width:899px) and (max-height:600px) { main { padding-top:calc(18px + var(--safe-top)); } .app-info { top:calc(12px + var(--safe-top)); } .view { gap:14px; } }
+.install-hint { display:flex; align-items:center; justify-content:center; gap:4px; margin:0; font-size:.9375rem; }
+.install-hint a { display:inline-flex; align-items:center; min-height:44px; color:var(--muted); text-decoration:underline; text-underline-offset:4px; }
+@media(hover:hover) { .install-hint a:hover,.install-dismiss:hover { color:var(--ivory); } }
+.install-dismiss { flex:none; width:44px; height:44px; padding:0; border:0; background:none; color:var(--muted); font-size:1.25rem; line-height:1; }
+#install-text { margin:0; }
+#install-text:empty { display:none; }
+.steps { display:flex; flex-direction:column; gap:10px; margin:0; padding-left:1.4em; }
+.steps li::marker { color:var(--gold); font-weight:600; }
+
+/* 05. Lista de guiadas y texto de cada una: plegado, con interlineado amplio y líneas cortas. */
+.guided-item { display:flex; align-items:center; gap:14px; width:100%; padding:12px; border:1px solid #2A3344; border-radius:14px; background:var(--surface); color:var(--ivory); text-align:left; }
+@media(hover:hover) { .guided-item:hover { background:#182134; } }
+.guided-cover { flex:none; width:76px; height:76px; border-radius:10px; object-fit:cover; background:#0D1320; }
+span.guided-cover { background:#0D1320 url("../assets/icon-192.png") center/64px no-repeat; }
+.guided-number { color:var(--gold); font-size:.875rem; font-weight:500; line-height:1.3; }
+.guided-title { font-family:var(--serif); font-size:1.125rem; line-height:1.3; }
+.guided-meta { color:var(--muted); font-size:.875rem; line-height:1.4; }
+.guided-heard:empty { display:none; }
+.guided-heard { font-size:.875rem; line-height:1.4; }
+.guided-heard.halfway { color:var(--gold); }
+.guided-heard:not(.halfway)::before { content:""; display:inline-block; width:6px; height:11px; margin:0 9px 1px 4px; border:solid var(--gold); border-width:0 2px 2px 0; transform:rotate(42deg); }
+.play-icon { flex:none; position:relative; width:40px; height:40px; border:1.5px solid var(--gold); border-radius:50%; }
+.play-icon::after { content:""; position:absolute; left:15px; top:11px; border-style:solid; border-width:8px 0 8px 12px; border-color:transparent transparent transparent var(--gold); }
+@media(max-width:350px) { .option-group { gap:6px; } .option-chip { min-width:44px; padding-inline:6px; } .guided-cover { width:60px; height:60px; } .guided-item { gap:10px; padding:10px; } }
+.guided-text summary { display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:0 4px; color:var(--muted); font-size:.875rem; cursor:pointer; list-style:none; }
+@media(hover:hover) { .guided-text summary:hover { color:var(--ivory); } }
+:is(.guided-text,.backup-file) summary::-webkit-details-marker { display:none; }
+:is(.guided-text,.backup-file) summary::after { content:""; width:6px; height:6px; margin-top:-4px; border-right:1px solid currentColor; border-bottom:1px solid currentColor; transform:rotate(45deg); }
+:is(.guided-text,.backup-file)[open] summary::after { transform:rotate(225deg); margin-top:4px; }
+.guided-text-body { padding:6px 4px 14px; }
+.guided-text-body p { margin:0 0 1em; color:var(--ivory); font-size:1.0625rem; line-height:1.75; }
+.guided-text-body .guided-text-rights { margin:1.5em 0 0; padding-top:12px; border-top:1px solid #2A3344; color:var(--muted); font-size:.875rem; }
+
+/* 06. Tu perfil: propósito, espiral de avance hacia la luz central y opciones. */
+.profile-panel { display:flex; flex-direction:column; gap:14px; padding:18px 16px; }
+/* Con letra grande no entran lado a lado: la espiral queda arriba y el texto usa todo el ancho. */
+.profile-visual { display:flex; flex-wrap:wrap; gap:18px; align-items:center; }
+.profile-visual > :last-child { flex:1.2 1 8rem; min-width:0; }
+.profile-meter { flex:.8 1 96px; max-width:190px; }
+.profile-meter svg { display:block; width:100%; height:auto; overflow:visible; }
+.profile-track { stroke:#5B6982; stroke-width:1.4; fill:none; stroke-linecap:round; }
+.profile-fill { stroke:url(#profile-gold); stroke-width:2.6; fill:none; stroke-linecap:round; opacity:0; filter:drop-shadow(0 0 3px rgba(225,179,84,.45)); transition:opacity .4s; }
+.profile-mark { fill:#0B1020; stroke:#5B6982; stroke-width:.6; transition:fill .6s,stroke .6s; }
+.profile-mark.lit { fill:#F4DCA9; stroke:#E1B354; }
+.profile-head { fill:#FCE794; opacity:0; filter:drop-shadow(0 0 4px rgba(225,179,84,.85)); transition:opacity .4s; }
+.profile-light { fill:#F4DCA9; opacity:.4; transform-box:fill-box; transform-origin:center; transition:transform 1.2s ease,opacity 1.2s ease; }
+.profile-halo { opacity:0; transform-box:fill-box; transform-origin:center; transition:opacity 1.5s ease; }
+.profile-complete .profile-halo { opacity:1; }
+.profile-complete .profile-light { filter:drop-shadow(0 0 6px rgba(244,220,169,.9)); }
+@media(max-width:559px) { /* la lista de abajo entra entera sobre la barra */
+  #perfil { gap:14px; }
+  .profile-panel { gap:8px; padding-block:12px; }
+  .profile-meter { flex:0 1 100px; }
+  #journey-storage,#profile-summary { font-size:.875rem; } /* así la opción que asoma debajo se lee entera a 390×627, también con el aviso de iPhone */
+  #perfil .card:has(a[href="#sobre"]) { margin-top:34px; } /* con la barra de la app de Claude queda debajo, sin asomar cortada; también se abre con el botón de información */
+}
+.profile-count { margin:0 0 4px; font-size:1.375rem; font-weight:500; line-height:1.3; }
+#profile-status { margin:0; font-size:.9375rem; }
+#profile-status:empty { display:none; }
+.field label { display:block; margin-bottom:8px; font-size:.9375rem; font-weight:600; }
+.field input { width:100%; min-height:50px; padding:10px 14px; border:1px solid var(--muted); border-radius:10px; background:var(--surface); color:var(--ivory); font-size:1rem; }
+.panel-actions,.panel-actions .profile-actions,.backup-text,.backup-confirm { display:flex; flex-direction:column; gap:12px; }
+.panel-actions { gap:18px; margin-top:-10px; } /* del título al texto y del texto al botón, igual en todas las pantallas */
+.panel-actions p { margin:0; color:var(--muted); }
+.panel-actions .offline-status,.backup-confirm p { color:var(--ivory) !important; }
+.panel-actions .offline-status:empty { display:none; }
+.panel-actions button[disabled] { opacity:.6; cursor:progress; }
+.backup-confirm { padding:16px; border:1px solid rgba(225,179,84,.45); border-radius:12px; }
+.backup-file summary { display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:10px 0; color:var(--gold); cursor:pointer; list-style:none; }
+.backup-text label { font-size:.9375rem; font-weight:600; }
+.backup-text textarea { display:block; width:100%; padding:12px; border:1px solid var(--muted); border-radius:10px; background:var(--surface); color:var(--ivory); font-size:1rem; line-height:1.5; resize:vertical; }
+.backup-text textarea::placeholder { color:var(--muted); opacity:1; }
+.pillar > div { flex:1 1 9rem; min-width:0; }
+.pillar { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; }
+.pillar h3 { margin:0; font-family:var(--serif); font-weight:400; font-size:1.375rem; line-height:1.25; }
+.about-title { margin-top:14px; }
+.pillar p { margin:6px 0 0; color:var(--muted); }
+.pillar-art { flex:none; width:64px; height:45px; margin-top:2px; fill:none; stroke:var(--gold); stroke-width:1; stroke-linecap:round; stroke-linejoin:round; }
+.motto { margin:6px 0; color:var(--gold); font-size:.875rem; letter-spacing:.1em; line-height:1.7; text-align:center; }
+
+/* 07. Suscripción, regalos y novedades: ocultos hasta que funcionen (FEATURES en js/catalog.js). */
+.plan-grid,.gift-grid { display:grid; gap:14px; }
+.plan-card,.gift-card { display:flex; flex-direction:column; gap:12px; padding:20px; border:1px solid #2A3344; border-radius:14px; background:var(--surface); }
+.plan-card.premium { border-color:rgba(225,179,84,.65); }
+.plan-card p,.gift-card p,.demo-note,.plan-label { margin:0; color:var(--muted); font-size:.9375rem; }
+.launch-details summary { min-height:44px; cursor:pointer; }
+.launch-form { display:flex; flex-direction:column; gap:10px; }
+.email-row { display:flex; flex-direction:column; gap:10px; }
+.email-row input { min-height:50px; padding:10px 14px; border:1px solid var(--muted); border-radius:10px; background:var(--surface); }
+
+/* 08. Ventanas de lectura. */
+dialog { width:min(600px,calc(100% - 32px)); max-height:calc(100dvh - 32px); padding:24px; overflow:auto; overflow-x:hidden; overscroll-behavior:contain; border:1px solid #2A3344; border-radius:16px; background:var(--surface); color:var(--ivory); }
+dialog::backdrop { background:rgba(6,10,19,.78); }
+body:has(dialog[open]) { overflow:hidden; }
+@media(pointer:coarse) { html:has(dialog[open]) { overflow:hidden; } } /* el dedo no desplaza la página de atrás */
+.dialog-top { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:16px; }
+.dialog-top .eyebrow { color:var(--muted); }
+.close { flex:none; width:44px; height:44px; border:1px solid #5B6982; border-radius:50%; background:transparent; color:var(--ivory); font-size:1.5rem; line-height:1; }
+.meaning-content p { margin:14px 0; color:var(--muted); }
+.meaning-content strong { color:var(--ivory); font-weight:500; }
+.legal-dialog h3 { margin:24px 0 8px; font-size:1.0625rem; font-weight:600; }
+.legal-dialog a { color:var(--gold); text-decoration:underline; text-underline-offset:4px; }
+.legal-date { font-size:.9375rem; }
+.erase-status { min-height:1.6em; color:var(--ivory) !important; font-size:.9375rem; }
+#erase-data[data-confirm="true"] { border-color:var(--gold); color:var(--gold); }
+#option-dialog { text-align:center; }
+
+/* 09. Reproductor: pantalla completa en el celular. Los botones quedan siempre a la vista. */
+#practice-dialog { flex-direction:column; align-items:center; gap:14px; text-align:center; background:var(--space); }
+#practice-dialog[open] { display:flex; }
+#practice-dialog > * { width:100%; max-width:460px; flex:none; }
+#practice-dialog .dialog-top { margin:0; }
+/* Portada con movimiento al abrir la meditación: de borde a borde, detrás de «Volver». Con la voz conserva su luz: si se atenúa, parece que baja el brillo del teléfono. */
+#practice-dialog > .player-cover { position:absolute; top:0; left:0; right:0; width:100%; max-width:none; height:calc(var(--cover-h) + var(--safe-top)); }
+#practice-dialog:has(> .player-cover:not([hidden])) { --cover-h:clamp(max(116px,min(144px,100vh - 450px)),100vh - 600px,300px); --cover-h:clamp(max(116px,min(144px,100svh - 450px)),100svh - 600px,300px); }
+#practice-dialog:has(> .player-cover:not([hidden])) .dialog-top { position:relative; margin-bottom:calc(var(--cover-h) - 50px); pointer-events:none; } /* deja tocar el control de la imagen */
+#practice-dialog:has(> .player-cover:not([hidden])) .dialog-top > * { pointer-events:auto; }
+#practice-dialog:has(> .player-cover:not([hidden])) .close { padding:0 14px 0 6px; background:rgba(6,10,19,.72); }
+#practice-dialog .close { width:auto; height:auto; min-height:44px; margin:0; padding:0 12px 0 0; border:0; border-radius:8px; color:var(--gold); font-size:1rem; }
+.player-body { flex:1 0 auto !important; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
+.session-label { margin:0; color:var(--gold); font-size:.9375rem; white-space:pre-line; }
+#dialog-title { font-size:1.625rem; text-wrap:balance; }
+.breathing-orbit { position:relative; flex:none; display:grid; place-items:center; width:180px; height:180px; margin:8px auto; }
+.star-control { display:grid; place-items:center; width:100%; height:100%; padding:0; border:0; border-radius:50%; background:transparent; }
+.umbral-art { position:relative; width:92%; aspect-ratio:1; pointer-events:none; }
+.spiral-svg { display:block; width:100%; height:100%; overflow:visible; }
+.spiral-depth { display:none; }
+.spiral-track { stroke:#5B6982; stroke-width:2.4; stroke-linecap:round; fill:none; }
+.practice-fill { fill:none; stroke:var(--gold); stroke-width:5; stroke-linecap:round; opacity:0; transition:opacity .4s; }
+.umbral-light { position:absolute; top:50%; left:50%; width:7px; height:7px; border-radius:50%; background:#F4DCA9; transform:translate(-50%,-50%); transition:transform .6s ease,box-shadow 1s ease; }
+.breathing-orbit.complete .umbral-light { box-shadow:0 0 14px 6px rgba(252,231,148,.75),0 0 40px 18px rgba(225,179,84,.35); }
+.practice-stars { position:absolute; left:50%; top:50%; width:320px; height:320px; max-width:calc(100vw - 48px); transform:translate(-50%,-50%); pointer-events:none; z-index:3; }
+#phase { margin:0; min-height:1.6em; }
+#phase:empty { display:none; }
+.timer { font-size:3rem; font-weight:300; line-height:1.15; font-variant-numeric:tabular-nums; }
+.practice-note { margin:0; color:var(--muted); font-size:.9375rem; text-wrap:balance; }
+.practice-journey-note { margin:0; color:var(--gold); font-size:.9375rem; text-wrap:balance; }
+#practice-dialog > .dialog-actions { position:sticky; bottom:-24px; z-index:4; padding:10px 0; background:var(--space); }
+.dialog-actions { display:flex; flex-direction:column; gap:10px; }
+#player-text { text-align:left; }
+#player-text:empty { display:none; }
+#practice-dialog.playing #player-text:not(:has(details[open])) { display:none; }
+.player-notice { margin:0; color:var(--muted); font-size:.875rem; }
+#practice-dialog.playing .session-label { font-size:1rem; }
+#practice-dialog.playing #dialog-title { font-size:1.1875rem; } /* más chico, con la misma letra que antes de empezar */
+#practice-dialog.playing .timer { font-size:1.375rem; color:var(--muted); }
+#practice-dialog.playing .breathing-orbit { width:min(250px,60vw,42vh); height:min(250px,60vw,42vh); margin:24px auto; }
+#practice-dialog.playing:has(> .player-cover:not([hidden])) .breathing-orbit { width:min(250px,28vh); height:min(250px,28vh); margin:8px auto; }
+@media(max-width:760px) {
+  #practice-dialog { width:100%; max-width:none; height:100dvh; max-height:none; margin:0; border:0; border-radius:0; padding:calc(10px + var(--safe-top)) 20px 16px; }
+  #practice-dialog > .dialog-actions { bottom:-16px; padding-bottom:calc(10px + var(--safe-bottom)); } /* los botones quedan por encima de la raya de inicio del iPhone */
+}
+@media(max-height:700px) { .breathing-orbit { width:120px; height:120px; margin:2px auto; } #practice-dialog { gap:8px; } .player-body { gap:6px; } .timer { font-size:2.25rem; } #dialog-title { font-size:1.375rem; } }
+@media(max-height:580px) { .breathing-orbit { width:76px; height:76px; } #practice-dialog.playing .breathing-orbit { width:140px; height:140px; margin:10px auto; } }
+/* Confirmación de salida dentro del reproductor (sin diálogos del navegador). */
+.exit-confirm { position:fixed; inset:0; z-index:5; max-width:none !important; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:16px; padding:24px; overflow:auto; background:var(--space); }
+@media(min-width:761px) { #practice-dialog:has(> .player-cover:not([hidden])) { --cover-h:clamp(116px,100vh - 670px,300px); } } /* la ventana es más baja que la pantalla */
+@media(min-width:761px) and (max-height:760px) { #practice-dialog .breathing-orbit { width:110px; height:110px; } }
+@media(max-width:760px) and (max-height:580px) { #practice-dialog:has(> .player-cover:not([hidden])) { --cover-h:80px; } }
+/* Celular acostado: sin portada ni espiral (sonando, espiral chica), para que el tiempo y el botón entren juntos. */
+@media(max-height:430px) { #practice-dialog { height:100dvh; max-height:none; margin-top:0; margin-bottom:0; padding-top:calc(10px + var(--safe-top)); padding-bottom:16px; } #practice-dialog > .dialog-actions { bottom:-16px; flex-direction:row; } #practice-dialog > .dialog-actions > * { flex:1 1 0; } #practice-dialog > .player-cover { display:none; } #practice-dialog:has(> .player-cover:not([hidden])) { --cover-h:50px; } #practice-dialog:has(> .player-cover:not([hidden])):not(.playing) .breathing-orbit { display:none; } #practice-dialog.playing:has(> .player-cover:not([hidden])) .breathing-orbit { width:64px; height:64px; margin:0 auto; } #practice-dialog.playing .practice-note { display:none; } }
+/* Lo pone fitPlayer (js/app.js) cuando la letra es grande o la pantalla baja: primero se ve el tiempo. */
+#practice-dialog.no-spiral .breathing-orbit { display:none; }
+#practice-dialog.no-cover > .player-cover { display:none; }
+#practice-dialog.finished .timer { display:none; } /* 00:00 no dice nada nuevo */
+#practice-dialog.no-cover:has(> .player-cover:not([hidden])) { --cover-h:50px; }
+#practice-dialog:is(.playing,.finished).only-time .session-label { display:none; }
+#practice-dialog.scrolls > .dialog-actions::before { content:""; position:absolute; left:0; right:0; bottom:100%; height:28px; background:linear-gradient(rgba(6,10,19,0),var(--space)); pointer-events:none; } /* hay más texto debajo */
+@media(min-width:761px) { .exit-confirm { position:absolute; } }
+.exit-confirm h3 { margin:0; font-family:var(--serif); font-size:1.625rem; font-weight:400; line-height:1.3; }
+.exit-confirm p { margin:0; max-width:380px; color:var(--muted); }
+.exit-confirm .dialog-actions { width:100%; max-width:380px; margin-top:12px; }
+
+/* 10. Pantallas anchas: la barra pasa arriba. */
+@media(min-width:900px) {
+  .tabbar { position:sticky; top:0; bottom:auto; justify-content:center; padding:0 24px; border-top:0; border-bottom:1px solid #2A3344; }
+  .tab { flex:0 0 auto; flex-direction:row; gap:9px; padding:4px 22px; border-top:0; border-bottom:3px solid transparent; font-size:1rem; }
+  .tab[aria-current] { border-bottom-color:var(--gold); }
+  .app-info { top:44px; }
+  main { padding-top:48px; padding-bottom:64px; }
+  .view { gap:22px; }
+  .today-cover { height:clamp(0px,(100vh - var(--safe-y) - 33.7rem) * 999,220px); }
+}
+/* Celular acostado: barra más baja para dejar lugar al contenido. */
+@media(max-width:899px) and (max-height:430px) { :root { --tabbar:48px; } .tab { flex-direction:row; gap:8px; } #hoy .card-body { gap:6px; padding-block:12px; } }
+/* Acostado con las barras del navegador quedan unos 280 px de alto (medido en un iPhone): lo principal va en una fila. */
+@media(min-width:560px) and (max-width:899px) and (max-height:430px) {
+  main { padding-top:calc(12px + var(--safe-top)); }
+  .app-info { top:calc(4px + var(--safe-top)); }
+  .view { gap:12px; }
+  h1 { font-size:1.5rem; }
+  .today-actions { gap:8px; margin:0; }
+  #today-more,#today-start { margin-top:26px; } /* debajo del menú, sin asomar cortado */
+  #hoy .card-body { padding-block:10px; }
+  .today-actions > * { min-height:46px; padding-block:6px; }
+  #today-card .card-body { display:grid; grid-template-columns:1fr minmax(240px,42%); column-gap:20px; align-content:center; }
+  #today-card .card-body > * { grid-column:1; }
+  #today-card .today-actions { grid-column:2; grid-row:1 / span 4; align-self:center; }
+}
+@media(min-width:560px) and (max-height:430px) {
+  #practice-dialog .dialog-top { position:absolute !important; z-index:4; top:calc(10px + var(--safe-top)); left:max(20px,env(safe-area-inset-left,0px)); width:auto; margin:0 !important; }
+  #practice-dialog .session-label,#practice-dialog #dialog-title { padding-inline:5.5rem; white-space:normal; }
+  #practice-dialog > .player-body,#practice-dialog > .dialog-actions { max-width:660px; }
+  #practice-dialog > .dialog-actions { justify-content:center; }
+  #practice-dialog > .dialog-actions > * { max-width:320px; }
+  .exit-confirm { gap:8px; padding-block:12px; }
+  .exit-confirm p,.exit-confirm .dialog-actions { max-width:460px; }
+  .exit-confirm .dialog-actions { flex-direction:row; } /* el botón dorado, a la izquierda como en la pausa */
+}
+/* 11. Movimiento: una sola entrada, un fundido breve sin desplazamientos, en pantallas, ventanas y reproductor. */
+@keyframes fade-in { from { opacity:0; } }
+@keyframes settle-in { from { opacity:.4; } } /* al empezar y al pausar: suaviza el cambio de tamaños sin apagar la pantalla */
+.view { animation:fade-in .25s ease-out; }
+dialog[open],dialog[open]::backdrop,.exit-confirm { animation:fade-in .3s ease-out; }
+.player-body { animation:fade-in .5s ease-out; }
+#practice-dialog.playing .player-body { animation:settle-in .4s ease-out; }
+.button,.secondary-button,.option-chip,.row,.list-item,.guided-item,.progress-card,.tab { transition:background-color .15s,border-color .15s,color .15s; }
+/* Respuesta al dedo: el celular no tiene «hover». */
+.button:active { background:#C99A3F; border-color:#C99A3F; }
+.secondary-button:active,.option-chip:active,.row:active,.list-item:active,.guided-item:active,.progress-card:active { background:#22304A; }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after,*::backdrop { animation:none !important; transition:none !important; } }
+
+/* 12. Títulos claros: el dorado queda para el nombre, los botones y los detalles, así el nombre se destaca. */
+:root { --gold-title:#F0CB7C; } /* oro del nombre */
+.practice-journey-note { color:var(--muted); }
+.welcome .today-cover { max-height:max(96px,100svh - var(--safe-y) - 567px); } /* la primera opción de abajo entra entera sobre la barra cuando el alto alcanza */
+.welcome .today-cover::after { height:16%; } /* la espiral y las luces llegan casi al borde: el fundido no las apaga */
+/* Navegador del celular (sus barras quitan alto): el detalle va en el lugar del rótulo, y la primera opción de abajo entra entera.
+   En los más bajos no alcanza: ahí queda a la vista el título de esa parte. */
+@media(min-width:360px) and (max-width:559px) and (min-height:610px) and (max-height:663px) {
+  #hoy.welcome { gap:15px; }
+  #today-start { gap:16px; } /* la segunda opción empieza debajo de la barra */
+  .welcome #today-card .card-body { flex-flow:row wrap; align-items:baseline; justify-content:space-between; gap:10px 8px; }
+  .welcome #today-card :is(h2,.today-actions) { flex:1 0 100%; }
+  .welcome #today-meta { order:-1; }
+  .welcome #today-eyebrow { display:none; }
+}
+@media(max-width:359px) { .welcome #today-eyebrow { display:none; } } /* ahí el detalle ocupa dos renglones: el botón queda a la vista */
+@media(min-width:900px) { .welcome .today-cover { max-height:none; } }
+
+/* 13. Marca: símbolo y nombre. Todo el símbolo usa el mismo trazo; en chico va más grueso. */
+.defs { position:absolute; width:0; height:0; }
+.symbol { --line-w:2.6; }
+#brand-symbol .lines { stroke-width:var(--line-w); }
+#brand-symbol .thin { stroke-width:var(--thin-w,1.1); }
+.brand { display:flex; align-items:center; gap:10px; min-height:36px; margin:-2px 44px -8px 0; font-family:var(--serif); font-size:min(1.125rem,8.5vw); letter-spacing:.14em; text-transform:uppercase; color:var(--gold-title); }
+.brand .symbol { flex:none; width:36px; height:36px; --line-w:6; --thin-w:0; }
+/* En un celular bajo, los dos botones ya dicen «Continuar» y «Empezar de nuevo»: la frase cede su lugar para que se vean. */
+@media(max-width:899px) and (max-height:600px) { #hoy:has(#today-restart:not([hidden])) #hoy-lead { display:none; } }
+@media(max-width:350px) and (max-height:600px) { #hoy:has(#today-restart:not([hidden])) .today-cover { display:none; } }
+
+/* Las fotos se funden con el fondo y su control queda fuera de ellas. */
+.cover::after { content:""; position:absolute; inset:auto 0 0; height:55%; background:linear-gradient(to top,var(--fade,var(--surface)),transparent); pointer-events:none; }
+.cover-still { animation:fade-in .8s ease-out; }
+.cover-pause { z-index:2; align-items:center; padding:0 2px; color:var(--muted); }
+.cover-pause span { padding:0; background:none; text-decoration:underline; text-decoration-color:rgba(148,163,184,.5); text-underline-offset:4px; }
+@media(hover:hover) { .cover-pause:hover span { background:none; color:var(--ivory); } }
+.cover:has(.cover-pause:not([hidden])) .cover-credit { bottom:8px; }
+.cover-credit { z-index:1; }
+.today-cover { overflow:visible; }
+.today-cover .cover-pause { right:16px; bottom:-49px; } /* en el renglón del rótulo */
+/* El rótulo comparte renglón con el control de la imagen; si no entran juntos, baja al siguiente. El texto invisible reserva el lugar. */
+.today-cover:has(.cover-pause:not([hidden])) ~ .card-body .eyebrow { display:flex; flex-wrap:wrap-reverse; align-items:center; gap:8px 12px; }
+.today-cover:has(.cover-pause:not([hidden])) ~ .card-body .eyebrow::after { content:"Ver en movimiento"; margin-left:auto; visibility:hidden; font-size:.8125rem; font-weight:500; line-height:1.4; white-space:nowrap; }
+#today-card { border-color:rgba(225,179,84,.5); }
+#practice-dialog > .player-cover { --fade:var(--space); --top:calc(50px + var(--safe-top)); }
+.player-cover .cover-still,.player-cover .cover-canvas { top:var(--top); height:calc(100% - var(--top)); }
+.player-cover { background:none; }
+.player-cover::before { content:""; position:absolute; z-index:1; top:var(--top); left:0; right:0; height:14px; background:linear-gradient(var(--space),transparent); pointer-events:none; }
+.player-cover::after { height:calc((100% - var(--top)) * .55); }
+.player-cover .cover-pause { top:calc(8px + var(--safe-top)); right:16px; bottom:auto; min-height:50px; }
+#practice-dialog:has(> .player-cover:not([hidden])) .close { padding:0 14px 0 0; background:none; }
+#practice-dialog:has(> .player-cover:not([hidden])) { --cover-h:clamp(max(130px,min(168px,100vh - var(--safe-top) - 450px)),100vh - var(--safe-y) - 580px,340px); --cover-h:clamp(max(130px,min(168px,100svh - var(--safe-top) - 450px)),100svh - var(--safe-y) - 580px,340px); }
+
+@media(min-width:761px) and (min-height:431px) { #practice-dialog:has(> .player-cover:not([hidden])) .dialog-top { top:-16px; } }
+
+/* La espiral es la protagonista del reproductor: más grande, con luz en lo recorrido. Se achica sola si falta lugar (fitPlayer). */
+.breathing-orbit { width:min(252px,64vw,30vh); height:min(252px,64vw,30vh); }
+#practice-dialog.playing .breathing-orbit,#practice-dialog.playing:has(> .player-cover:not([hidden])) .breathing-orbit { width:min(340px,78vw,40vh); height:min(340px,78vw,40vh); margin:10px auto; }
+.practice-fill { stroke:#F6CE74; stroke-width:5; opacity:1; }
+.practice-glow { fill:none; stroke:#F0C261; stroke-width:15; stroke-linecap:round; stroke-linejoin:round; opacity:.2; transition:opacity .4s; }
+.practice-head { fill:#FFF3D1; stroke:rgba(252,227,164,.35); stroke-width:8; }
+/* La espiral crece más hacia un lado que hacia el otro: se centra el dibujo entero, no su luz. */
+.practice-stars { left:41.4%; top:48.3%; }
+.umbral-light { left:40.6%; top:48.2%; width:9px; height:9px; box-shadow:0 0 12px 5px rgba(252,231,148,.35); }
+
+/* Sonando quedan el título, la espiral y el tiempo. El número y el consejo ya se leyeron antes de comenzar. */
+#practice-dialog.playing .session-label,#practice-status:empty { display:none; }
+
+/* 14. Portada de apertura. Sin filtros ni trazos con guiones, que fallaron en el iPhone. */
+#opening { position:fixed; inset:0; width:100%; max-width:none; height:100dvh; max-height:none; margin:0; border:0; border-radius:0; text-align:center; color:#E9C67C;
+  padding:calc(24px + var(--safe-top)) 24px calc(24px + var(--safe-bottom));
+  background:
+    radial-gradient(1.5px 1.5px at 18% 22%,rgba(255,255,255,.4),transparent),radial-gradient(1px 1px at 72% 12%,rgba(255,255,255,.5),transparent),radial-gradient(1px 1px at 86% 38%,rgba(255,255,255,.35),transparent),radial-gradient(1.5px 1.5px at 12% 64%,rgba(214,225,255,.4),transparent),radial-gradient(1px 1px at 64% 78%,rgba(255,255,255,.35),transparent),radial-gradient(1px 1px at 38% 8%,rgba(255,255,255,.35),transparent),radial-gradient(1px 1px at 90% 70%,rgba(255,255,255,.3),transparent),
+    radial-gradient(75% 36% at 85% 28%,rgba(38,64,122,.5),transparent),radial-gradient(80% 36% at 10% 66%,rgba(26,50,104,.5),transparent),
+    linear-gradient(180deg,#060A15 0%,#0B1530 48%,#070C1A 100%); }
+#opening[open] { display:flex; flex-direction:column; align-items:center; }
+#opening:focus { outline:none; }
+#opening::backdrop { background:#060A15; }
+#opening p { margin:0; }
+.opening-brand { flex:1 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(18px,4vh,34px); width:100%; }
+.opening-mark { position:relative; width:min(60vw,36vh,320px); }
+.opening-mark::before { content:""; position:absolute; inset:-30%; background:radial-gradient(closest-side,rgba(240,194,97,.36),rgba(240,194,97,.15) 58%,transparent); }
+.opening-symbol { position:relative; display:block; width:100%; height:auto; }
+.opening-name { font-family:var(--serif); font-size:min(3rem,calc((100vw - 48px) / (var(--letters,10) * .96))); line-height:1.2; letter-spacing:.15em; margin-right:-.15em !important; /* el espacio de la última letra no corre el centro */ text-transform:uppercase; }
+.opening-line { margin-top:6px !important; font-size:1rem; letter-spacing:.08em; text-transform:uppercase; }
+.opening-foot { flex:none; display:flex; flex-direction:column; align-items:center; gap:16px; width:min(100%,340px); color:var(--muted); }
+#opening-enter { width:100%; min-height:56px; padding:10px 32px; border:0; border-radius:28px; background:linear-gradient(100deg,#D9A545,#F8DC98 50%,#D9A545); color:var(--space); font-size:1.125rem; font-weight:600; box-shadow:0 0 26px rgba(240,194,97,.25); }
+#opening-enter:active { background:#D9A545; }
+.opening-bar { display:none; width:212px; max-width:60vw; height:4px; border-radius:2px; overflow:hidden; background:rgba(233,190,99,.22); }
+.opening-bar span { display:block; height:100%; border-radius:2px; background:linear-gradient(90deg,#D9A545,#FBE3A6); transform-origin:left; }
+#opening.brief #opening-enter { position:absolute; width:1px; height:1px; min-height:0; padding:0; overflow:hidden; clip-path:inset(50%); }
+#opening.brief .opening-bar { display:block; }
+@supports (background-clip:text) or (-webkit-background-clip:text) { .opening-name { background:linear-gradient(100deg,#D9A545,#FBE3A6 50%,#D9A545); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; } }
+@media(forced-colors:active) { .opening-name { background:none; -webkit-text-fill-color:currentColor; } }
+@media(min-width:560px) and (max-height:430px) {
+  .opening-brand { flex-direction:row; gap:36px; }
+  .opening-mark { width:min(50vh,190px); }
+  .opening-name { font-size:min(2.5rem,calc((100vw - 48px - 50vh) / (var(--letters,10) * 1.1))); }
+  .opening-foot { flex-direction:row; justify-content:center; gap:24px; width:auto; }
+  #opening-enter { width:auto; min-width:240px; min-height:48px; }
+}
+/* Celular acostado: la marca va en el renglón del título, al lado de la información. */
+@media(min-width:560px) and (max-width:899px) and (max-height:430px) {
+  .brand { position:absolute; top:calc(4px + var(--safe-top)); right:max(62px,calc(50% - 252px)); min-height:44px; margin:0; font-size:min(1rem,16px); }
+  #hoy > h1 { padding-right:215px; } /* con letra grande el título baja de renglón antes de tocar la marca */
+  .brand .symbol { width:28px; height:28px; }
+  #today-more { margin-top:0; }
+  #hoy-lead { font-size:.9375rem; }
+  #today-start { margin-top:-4px; gap:6px; } /* asoma la primera opción: se nota que hay más al bajar */
+  /* El resumen entra entero: el avance a la izquierda y el propósito a la derecha. */
+  #perfil .profile-panel { display:grid; grid-template-columns:1fr auto; column-gap:24px; row-gap:6px; align-items:center; padding-block:12px; }
+  /* Propósito cumplido: lo logrado a la izquierda y el siguiente a la derecha. */
+  #hoy:has(.progress-card.complete) { display:grid; grid-template-columns:1fr 1.25fr; column-gap:20px; align-items:start; }
+  #hoy:has(.progress-card.complete) > * { grid-column:1/-1; }
+  #hoy:has(.progress-card.complete) #hoy-lead { display:none; } /* la tarjeta dice lo mismo */
+  #hoy > .progress-card.complete { grid-column:1; padding:12px; gap:6px; }
+  #hoy > .progress-card.complete ~ #today-renew { grid-column:2; gap:8px; }
+  #hoy > .progress-card.complete ~ #today-renew .option-group { row-gap:4px; }
+  #perfil .profile-visual { flex-wrap:nowrap; }
+  #perfil .profile-meter { flex:0 0 76px; }
+  #purpose-options { grid-column:2; grid-row:1 / span 2; align-self:start; min-width:17.5rem; }
+  #perfil .profile-panel > .note { grid-column:1/-1; }
+}
+@media(max-height:430px) {
+  #practice-dialog.playing:has(> .player-cover:not([hidden])) .breathing-orbit,#practice-dialog.playing .breathing-orbit { width:88px; height:88px; margin:0 auto; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  #opening .opening-symbol { animation:opening-rise 1.8s ease-out both; }
+  #opening .opening-mark::before { animation:opening-glow 8s ease-in-out infinite; }
+  #opening .opening-brand > div:last-child { animation:fade-in 1.2s .5s ease-out both; }
+  #opening .opening-foot { animation:fade-in .9s .8s ease-out both; }
+  #opening .opening-bar span { animation:opening-fill 2.6s ease-in-out both; }
+  #opening { transition:opacity .45s ease-in; }
+  #opening.leaving { opacity:0; }
+}
+@keyframes opening-rise { from { opacity:0; transform:scale(.92) rotate(-24deg); } }
+@keyframes opening-glow { 50% { opacity:.55; transform:scale(.94); } }
+@keyframes opening-fill { from { transform:scaleX(0); } }
+
+/* 15. Guiadas con muchas meditaciones: buscar, filtrar, favoritas y series. */
+.guided-tools { display:flex; flex-direction:column; gap:12px; }
+.search { position:relative; }
+.search .icon { position:absolute; left:14px; top:50%; width:20px; height:20px; transform:translateY(-50%); color:var(--muted); pointer-events:none; }
+.search input { width:100%; min-height:48px; padding:10px 14px 10px 44px; border:1px solid var(--muted); border-radius:12px; background:var(--surface); color:var(--ivory); font-size:1rem; -webkit-appearance:none; appearance:none; }
+.search input::placeholder { color:var(--muted); opacity:1; }
+#guided-show .option-chip { padding-inline:14px; }
+#guided-found:empty { display:none; }
+.guided-card { position:relative; }
+.guided-card .guided-item { padding-right:62px; }
+.cover-play { position:relative; flex:none; display:block; }
+.cover-play .guided-cover { display:block; }
+.cover-play .play-icon { position:absolute; right:5px; bottom:5px; width:26px; height:26px; border-width:1px; background:rgba(6,10,19,.78); }
+.cover-play .play-icon::after { left:9px; top:7px; border-width:5px 0 5px 8px; }
+.favorite { position:absolute; right:8px; top:50%; display:grid; place-items:center; width:48px; height:48px; margin-top:-24px; padding:0; border:0; border-radius:50%; background:none; color:var(--muted); }
+.favorite .icon { width:24px; height:24px; }
+.favorite[aria-pressed="true"] { color:var(--gold); }
+.favorite[aria-pressed="true"] path { fill:currentColor; }
+.guided-set { border-top:1px solid #2A3344; }
+.guided-set:last-child { border-bottom:1px solid #2A3344; }
+.guided-set summary { display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:12px; min-height:68px; padding:10px 4px; cursor:pointer; list-style:none; }
+.guided-set summary::-webkit-details-marker { display:none; }
+.guided-set summary h2 { font-size:1.1875rem; }
+.guided-set summary .guided-meta { grid-row:2; }
+.guided-set summary::after { content:""; grid-column:2; grid-row:1 / span 2; width:9px; height:9px; margin-right:8px; border-right:2px solid var(--gold); border-bottom:2px solid var(--gold); transform:translateY(-3px) rotate(45deg); }
+.guided-set[open] summary::after { transform:translateY(3px) rotate(225deg); }
+.guided-set > .stack { padding:4px 0 18px; }
+@media(min-width:560px) and (max-height:430px) {
+  .guided-tools { flex-direction:row; align-items:center; }
+  .search { flex:1; }
+  #guided-show { flex-wrap:nowrap; }
+  #guided-show .option-chip { padding-inline:12px; }
+}
+
+/* 16. «Respira con la luz»: su pantalla y la práctica a pantalla completa. */
+.row-art { flex:none; width:52px; height:52px; border-radius:10px; object-fit:cover; background:#0B101B; }
+:is(#breath-rhythm,#nocturna-rhythm) .option-chip { line-height:1.25; }
+#nocturna-rhythm .option-chip { padding-block:5px; }
+:is(#breath-rhythm,#nocturna-rhythm) .option-chip > span { display:block; color:var(--muted); font-size:.8125rem; font-weight:500; }
+:is(#breath-rhythm,#nocturna-rhythm) [aria-pressed="true"] > span { color:inherit; }
+.breath-levels { margin-bottom:-8px; }
+.breath-levels p { margin:0; }
+.breath-levels table { width:100%; margin:12px 0; border-collapse:collapse; font-size:.9375rem; }
+.breath-levels :is(th,td) { padding:8px 8px 8px 0; border-top:1px solid #2A3344; font-weight:400; text-align:left; vertical-align:top; }
+.breath-levels thead th { border:0; color:var(--muted); font-size:.875rem; }
+.breath-levels :is(th,td):last-child { padding-right:0; text-align:right; }
+
+#breath-dialog { width:100%; max-width:none; height:100vh; height:100dvh; max-height:none; margin:0; padding:0; border:0; border-radius:0; background:linear-gradient(#070A13 var(--safe-top),#0B101B calc(var(--safe-top)*2)); background-color:#0B101B; } /* arriba, el mismo tono de la franja que pone la app de Claude: el cielo nace de ahí, sin línea */
+#breath-dialog:focus,#breath-final-title:focus,#breath-answer:focus { outline:none; }
+#breath-dialog::before { content:""; position:fixed; inset:0; background:url("../assets/luz/cielo.jpg") center/max(900px,100vmax); opacity:.5; -webkit-mask-image:linear-gradient(transparent var(--safe-top),#000 calc(var(--safe-top)*2)); mask-image:linear-gradient(transparent var(--safe-top),#000 calc(var(--safe-top)*2)); }
+#breath-canvas { position:absolute; inset:0; width:100%; height:100%; }
+.breath-session { position:relative; min-height:100%; display:grid; grid-template:auto minmax(150px,1fr) auto/minmax(0,1fr); padding:calc(6px + var(--safe-top)) 20px calc(14px + var(--safe-bottom)); }
+.breath-session > :is(.breath-top,#breath-stage,.breath-bottom) { position:relative; }
+.breath-session > .breath-top { z-index:3; container-type:inline-size; }
+@container (max-width:16rem) { .breath-top p { display:none; } } /* letra muy grande: el nombre cede su lugar a los botones */
+.breath-top { display:grid; grid-template-columns:minmax(min-content,1fr) minmax(0,auto) minmax(min-content,1fr); align-items:center; gap:8px; }
+.breath-top p { margin:0; font-size:.9375rem; line-height:1.3; text-align:center; }
+.breath-top p span { display:block; }
+#breath-subtitle,#breath-sounds span,#breath-hint,#breath-answer { color:#A3B1C6; font-size:.9375rem; }
+:is(#breath-exit,#breath-sound,#breath-pause) { min-height:48px; padding:0 10px; border:0; background:none; color:#A3B1C6; }
+#breath-exit,#breath-sound { margin:0 -10px; }
+@media(hover:hover) { :is(#breath-exit,#breath-sound,#breath-pause):hover { color:var(--ivory); } }
+#breath-exit { justify-self:start; display:inline-flex; align-items:center; gap:4px; }
+#breath-sound { justify-self:end; display:flex; align-items:center; gap:6px; line-height:1.15; text-align:left; }
+#breath-sound svg { flex:none; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+#breath-sounds { position:absolute; z-index:3; top:100%; right:-4px; display:flex; flex-direction:column; width:min(290px,100%); padding:6px; border:1px solid #2A3344; border-radius:14px; background:var(--surface); }
+#breath-sounds button { flex:none; display:flex; flex-direction:column; min-height:48px; padding:7px 12px; border:1px solid transparent; border-radius:10px; background:none; line-height:1.35; text-align:left; }
+#breath-sounds [aria-pressed="true"] { border-color:var(--gold); background:#2B2616; }
+.breath-bottom { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; width:100%; max-width:460px; margin-inline:auto; text-align:center; }
+.breath-bottom p { margin:0; }
+#breath-guide { display:grid; align-content:center; gap:2px; min-height:5.6rem; transition:opacity .35s; }
+#breath-guide.changing { opacity:0; }
+#breath-phrase { font-family:var(--serif); font-size:1.75rem; line-height:1.2; text-wrap:balance; }
+#breath-phrase.small { font-size:1.375rem; }
+#breath-hint { min-height:1.6em; }
+#breath-final { display:flex; flex-direction:column; gap:10px; width:100%; }
+#breath-final h2 { font-size:1.5rem; line-height:1.2; text-wrap:balance; }
+.breath-answers { display:flex; flex-wrap:wrap; gap:8px; }
+.breath-answers .option-chip { flex:1 1 auto; padding:8px 6px; background:rgba(11,16,27,.55); }
+.breath-end { display:flex; gap:10px; }
+.breath-end > * { padding-inline:8px; }
+@media(max-height:640px) { #breath-guide { min-height:4.8rem; } }
+@media(max-height:430px) {
+  .breath-session { grid-template:auto minmax(0,1fr)/minmax(0,1.05fr) minmax(0,1fr); column-gap:16px; padding:calc(6px + var(--safe-top)) max(20px,env(safe-area-inset-right,0px)) calc(8px + var(--safe-bottom)) max(20px,env(safe-area-inset-left,0px)); }
+  .breath-top { grid-column:1/-1; min-height:44px; }
+  #breath-exit,#breath-sound { min-height:44px; }
+  .breath-bottom { justify-content:center; }
+  #breath-sounds { width:min(400px,100%); max-height:calc(100dvh - 58px); overflow:auto; }
+  #breath-final { gap:7px; }
+  #breath-final h2 { font-size:1.1875rem; }
+  #breath-final .button,#breath-final .secondary-button { min-height:44px; padding:6px; font-size:.9375rem; }
+  .breath-answers { gap:6px; }
+  .breath-answers .option-chip { min-height:44px; padding:4px; font-size:.9375rem; white-space:nowrap; } /* en un renglón también con letras anchas */
+  #breath-answer { font-size:.875rem; line-height:1.35; }
+}
+@media(min-width:560px) and (max-width:899px) and (max-height:430px) {
+}
+@media(min-width:560px) and (max-width:899px) and (max-height:270px) { #breath-final { gap:4px; } #breath-final h2 { font-size:1rem; letter-spacing:-.01em; } #breath-result,#breath-question { line-height:1.25; } }
+
+/* 17. Respiración consciente: una tarjeta por práctica, cada una con su geometría (SVG calculado, sin filtros). */
+.night::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:
+  radial-gradient(1.5px 1.5px at 14% 12%,rgba(255,255,255,.45),transparent),radial-gradient(1px 1px at 68% 7%,rgba(255,255,255,.45),transparent),radial-gradient(1px 1px at 91% 31%,rgba(255,255,255,.4),transparent),radial-gradient(1.5px 1.5px at 5% 58%,rgba(214,225,255,.4),transparent),radial-gradient(1px 1px at 96% 74%,rgba(255,255,255,.4),transparent),
+  radial-gradient(70% 30% at 92% 4%,rgba(225,179,84,.13),transparent),radial-gradient(90% 40% at 12% 48%,rgba(38,64,122,.42),transparent),radial-gradient(80% 34% at 80% 92%,rgba(30,52,104,.4),transparent),#0B101B; }
+/* «Respirar» es más largo que «Sin voz»: con letra grande en un celular angosto, «Tu perfil» quedaba cortado. */
+@media(max-width:559px) { .tab { font-size:min(.8125rem,6.1vw); } }
+#respirar { gap:16px; }
+#respirar h1 { padding-right:44px; font-size:min(clamp(1.3125rem,(100vw - 86px) / 10.9,2.25rem),(100vw - 88px) / 6.1); } /* lo más parecido a los demás títulos que entra en un renglón, con algo de aire: justo al borde, en otro equipo pasaba a dos */
+#respirar .lead { margin:4px 0 0; color:#B4C0D2; font-size:1.0625rem; line-height:1.35; }
+.practicas { display:grid; gap:12px; margin:0; padding:0; list-style:none; }
+.practica { display:flex; align-items:center; gap:14px; height:100%; min-height:96px; padding:12px 12px 12px 14px; border:1px solid rgba(225,179,84,.55); border-radius:16px; background:linear-gradient(135deg,rgba(42,58,92,.5),rgba(20,29,47,.62)); color:var(--ivory); line-height:1.35; transition:background-color .15s,border-color .15s; }
+@media(hover:hover) { a.practica:hover { border-color:var(--gold); background-color:rgba(60,82,128,.28); } }
+a.practica:active { background-color:rgba(80,104,156,.4); }
+.practica-texto { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.practica-titulo { font-family:var(--serif); font-size:1.1875rem; line-height:1.3; }
+.practica-para { color:#C3CDDC; font-size:.9375rem; }
+.practica-dura { display:flex; flex-wrap:wrap; gap:0 12px; color:#A9B6CA; font-size:.875rem; }
+.practica .chevron { color:var(--gold); }
+.geo { flex:none; width:68px; height:68px; fill:none; stroke:url(#rc-oro); stroke-linecap:round; stroke-linejoin:round; border-radius:50%; background:radial-gradient(closest-side,rgba(225,179,84,.2),transparent); overflow:visible; }
+.geo [fill^="url"],.geo [fill^="#"] { stroke:none; }
+.geo .lejos { opacity:.5; }
+.petalo { fill:rgba(225,179,84,.13); }
+.g0 { stroke-width:.9; } .g1 { stroke-width:1.3; } .g2 { stroke-width:2; } .g3 { stroke-width:3.6; }
+/* Opciones de ancho fijo e igual: la negrita de la elegida ya no las corre. */
+:is(#breath-minutes,#toroidal-minutes,#cuadrada-minutes,#nocturna-minutes,#breath-rhythm,#nocturna-rhythm) { display:grid; }
+:is(#breath-minutes,#toroidal-minutes,#cuadrada-minutes,#nocturna-minutes,#breath-rhythm,#nocturna-rhythm) .option-chip { min-width:0; padding-inline:4px; }
+#purpose-options,#today-renew .option-group { display:grid; grid-template-columns:repeat(auto-fit,minmax(max(44px,2.4em),1fr)); }
+:is(#purpose-options,#today-renew .option-group) .option-chip { min-width:0; padding-inline:4px; }
+:is(#breath-minutes,#toroidal-minutes,#cuadrada-minutes,#nocturna-minutes) { grid-template-columns:repeat(auto-fit,minmax(min(100%,4.2em),1fr)); }
+:is(#breath-rhythm,#nocturna-rhythm) { grid-template-columns:repeat(auto-fit,minmax(min(100%,6.6em),1fr)); }
+/* Cuatro prácticas enteras sobre la barra, sin bajar, también en el navegador del celular. */
+@media(max-width:559px) and (max-height:720px) { #respirar { gap:12px; } .practicas { gap:8px; } .practica { min-height:84px; padding-block:8px; } }
+@media(max-width:559px) and (max-height:600px),(max-width:389px) and (max-height:664px) { #respirar { gap:8px; } .practica { min-height:78px; padding-block:5px; line-height:1.3; } .practica .geo { width:52px; height:52px; } .practica-texto { gap:0; } .practica-para { font-size:.875rem; } .practica > .chevron { display:none; } }
+/* Mientras sean tres, se reparten el alto libre del celular parado (hasta un tope) para no dejar un hueco abajo. Con la cuarta, esta regla deja de aplicarse sola. */
+@media(max-width:559px) and (min-height:431px) {
+  .practicas:not(:has(> :nth-child(4))) .practica { min-height:clamp(78px,(100vh - var(--safe-top) - var(--bar) - 88px - 5rem) / 3,164px); min-height:clamp(78px,(100svh - var(--safe-top) - var(--bar) - 88px - 5rem) / 3,164px); }
+}
+/* Con letra grande el dibujo cede lugar al texto. */
+@media(max-width:350px) { .practica { gap:10px; padding-inline:10px; } .geo { width:56px; height:56px; } #breath-exit .chevron { display:none; } }
+@media(max-width:22rem) { .practica { flex-wrap:wrap; } .practica-texto { flex:1 1 9rem; } .practica > .chevron { display:none; } }
+/* De a dos cuando hay ancho: esta pantalla es más ancha que las demás y el botón «i» acompaña su borde. */
+@media(min-width:560px) { .practicas { grid-template-columns:repeat(2,minmax(0,1fr)); } .practicas li:last-child:nth-child(odd) { grid-column:1 / -1; } #respirar { width:min(100%,760px); } main:has(> #respirar:not([hidden])) .app-info { right:max(10px,calc(50% - 390px)); } }
+@media(min-width:560px) and (max-width:899px) and (max-height:430px) {
+  .practica { min-height:74px; padding-block:3px; } .geo { width:56px; height:56px; }
+  .practicas { gap:8px; } .practica { gap:10px; padding-inline:10px; } .practica > .chevron { display:none; } /* dos filas de dos: ninguna queda detrás de la barra */
+  .practica-texto { display:grid; grid-template-columns:auto 1fr; align-items:baseline; gap:0 12px; line-height:1.3; } .practica-texto > * { grid-column:1 / -1; } .practica-texto > .practica-dura { grid-column:1; } .practica-texto > .eyebrow { grid-area:3 / 2; } /* «Ideal para empezar», junto a los minutos */
+  #respirar { gap:10px; } #respirar h1 { font-size:1.5rem; }
+  #respirar header { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 16px; padding-right:44px; } #respirar h1 { padding:0; } #respirar .lead { margin:0; }
+}
+@media(min-width:560px) and (max-width:700px) and (max-height:500px) { #respirar { gap:4px; } .practicas { gap:6px; } .practica { gap:8px; min-height:66px; padding:2px 8px; } .practica-texto { row-gap:0; line-height:1.2; } .practica-titulo { line-height:1.2; } .geo { width:44px; height:44px; } }
+
+/* 18. Las cuatro respiraciones: la tarjeta llena el alto y el dibujo ocupa lo que dejan el texto y los botones. */
+:is(#luz,#toroidal,#cuadrada,#nocturna) { --room:min(1040px,100vh - var(--safe-top) - var(--bar) - 48px); --room:min(1040px,100svh - var(--safe-top) - var(--bar) - 48px); min-height:var(--room); }
+.toroid-card { flex:1 0 auto; display:flex; flex-direction:column; background:#0E1424 url("../assets/luz/cielo.jpg") center/cover; }
+.toroid-main { flex:1 0 auto; display:flex; flex-direction:column; } /* el dibujo y lo necesario para empezar; debajo, los textos */
+.toroid-art { container-type:size; flex:1 1 0; min-height:0; }
+.toroid-art canvas { display:block; width:100%; height:100%; --funde:93%; -webkit-mask-image:linear-gradient(transparent,#000 5%,#000 var(--funde),transparent); mask-image:linear-gradient(transparent,#000 5%,#000 var(--funde),transparent); } #toroidal .toroid-art canvas { --funde:86%; } /* la luz se funde con el cielo: sin cortes rectos */
+@container (max-height:72px) { .toroid-art canvas { display:none; } } /* letra muy grande: el dibujo cede su lugar */
+.toroid-main .card-body { flex:none; padding-block:8px 10px; background:linear-gradient(rgba(14,20,36,0),rgba(14,20,36,.86) 22%); }
+.toroid-how { display:grid; gap:4px; margin-bottom:2px; }
+.toroid-card :is(.toroid-how,.guided-text-body) p { margin:0; color:#C3CDDC; font-size:.9375rem; line-height:1.4; }
+.toroid-how strong { color:var(--ivory); font-weight:600; }
+.toroid-card .guided-text { margin-bottom:-8px; }
+.toroid-card .guided-text summary { padding-inline:0; }
+.toroid-card .guided-text-body { display:grid; gap:12px; padding:4px 0 8px; }
+.toroid-card .guided-text-body[hidden] { display:none; }
+@media(max-width:899px) and (max-height:720px) and (min-height:431px) { :is(#luz,#toroidal,#cuadrada,#nocturna) { gap:10px; min-height:calc(var(--room) + 62px); } } /* «Más sobre…» queda al bajar; el botón, a la vista */
+@media(min-width:900px) { :is(#luz,#toroidal,#cuadrada,#nocturna) { --room:min(900px,100svh - var(--bar) - 112px); } }
+@media(min-width:560px) and (max-width:899px) and (max-height:430px) {
+  :is(#luz,#toroidal,#cuadrada,#nocturna) { gap:8px; min-height:0; }
+  .toroid-main { flex-direction:row; }
+  .toroid-art { flex:1 1 0; align-self:flex-start; height:clamp(112px,var(--room) - 84px,220px); }
+  .toroid-main .card-body { flex:1.3 1 0; gap:8px; padding-block:6px; background:none; }
+  .toroid-how { order:1; } /* minutos y botón primero: entran sin bajar */
+  :is(#breath-practice,#toroidal-practice,#cuadrada-practice,#nocturna-practice) { min-height:44px; padding-block:6px; }
+  :is(#luz,#nocturna) .toroid-main .card-body { display:grid; grid-template-columns:1.7fr 1fr; align-content:start; } /* ritmo y minutos en un renglón */
+  :is(#luz,#nocturna) .toroid-main .card-body > :not(.option-group) { grid-column:1/-1; }
+  :is(#luz,#nocturna) .option-group { grid-template-columns:1fr 1fr; gap:6px; } :is(#luz,#nocturna) .option-chip { padding-inline:2px; } #breath-minutes.option-group { grid-template-columns:repeat(3,1fr); }
+  #luz .toroid-art { flex-grow:.42; } #luz .toroid-main .card-body { flex-grow:1.3; grid-template-columns:1.1fr 1fr; } /* cinco opciones en un renglón: la figura es angosta y les cede lugar */
+}
+@media(min-width:560px) and (max-width:899px) and (max-height:270px) { :is(#luz,#toroidal,#cuadrada,#nocturna) { gap:2px; } .toroid-card .card-body { gap:4px; padding-block:4px; } :is(#luz,#toroidal,#cuadrada,#nocturna) .option-chip { padding-block:3px; } }
+
+/* 19. «Cómo te ayuda esta práctica»: debajo de «Empezar», en cada respiración. */
+.toroid-card .meta { font-size:.875rem; line-height:1.4; text-wrap:balance; } /* el subtítulo, bajo el dibujo */
+.toroid-main .card-body { padding-top:2px; } .toroid-card .meta { margin-bottom:-6px; } /* para que el dibujo conserve su tamaño */
+.partes { --punto:.55em; margin-left:calc(-1*var(--punto)); clip-path:inset(0 0 0 var(--punto)); } .partes span { display:inline-block; position:relative; padding-left:var(--punto); } .partes i { position:absolute; left:0; width:var(--punto); font-style:normal; } /* si la segunda parte pasa a otro renglón, su punto queda recortado: no cuelga */
+@media(min-width:560px) and (max-width:899px) and (max-height:430px) { .toroid-card .meta { order:1; margin-bottom:12px; } }
+.ayuda { border-block:1px solid rgba(225,179,84,.28); }
+.ayuda summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; padding:8px 4px; color:var(--ivory); font-size:1rem; line-height:1.4; cursor:pointer; list-style:none; }
+.ayuda summary::-webkit-details-marker { display:none; }
+.ayuda summary::after { content:""; flex:none; width:7px; height:7px; margin:-4px 4px 0 0; border-right:1.5px solid var(--gold); border-bottom:1.5px solid var(--gold); transform:rotate(45deg); }
+.ayuda[open] summary::after { margin-top:4px; transform:rotate(225deg); }
+.ayuda p { margin:0; padding:2px 4px 14px; color:#C3CDDC; font-size:1rem; line-height:1.6; }
+.toroid-more { flex:none; gap:8px; padding-top:0; background:rgba(14,20,36,.86); }
+/* El dibujo conserva su tamaño: la tarjeta crece hacia abajo. En pantallas altas la frase entra entera sobre la barra; en las bajas
+   «Empezar» queda justo encima de la barra y la frase empieza debajo, sin asomar cortada, ocupe los renglones que ocupe. */
+:is(#luz,#toroidal,#cuadrada,#nocturna) { min-height:calc(var(--room) + 82px); }
+@media(max-width:899px) and (max-height:720px) { :is(#luz,#toroidal,#cuadrada,#nocturna) { min-height:0; } }
+@media(max-width:899px) and (max-height:720px) and (min-height:431px) { .toroid-main { min-height:calc(var(--room) - 59px); } }
+.breath-levels .guided-text-body { display:grid; gap:12px; } .breath-levels .guided-text-body p { font-size:.9375rem; line-height:1.5; color:#C3CDDC; } .breath-levels strong { color:var(--ivory); font-weight:600; } .breath-levels table { margin:0; }

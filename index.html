@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta name="robots" content="noindex">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>SERENITY, versión de prueba</title>
+  <meta name="claude:search" content="Web de meditación guiada en español, versión fija para probar en el celular. Muestra la meditación de hoy, meditaciones con voz, cuatro respiraciones guiadas y el progreso de días. Fondo oscuro cósmico con detalles dorados.">
+  <meta name="theme-color" content="#060A13">
+  <meta name="description" content="Meditaciones guiadas con la voz de Karunesh. Un espacio para respirar, volver al presente y conectar con tu universo interior.">
+  <!-- Web instalable: «Agregar a inicio» en iPhone y «Instalar app» en Android. Íconos solo con el símbolo, sin nombre. -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="SERENITY">
+  <link rel="preload" href="fonts/lora-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/app.css">
+  <!-- Solo en la copia de prueba: aquí no se puede instalar, así que no se ofrece. -->
+  <style>#install-link,#install-hint{display:none!important}</style>
+</head>
+<body>
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+    <linearGradient id="rc-oro" gradientUnits="userSpaceOnUse" x1="20" y1="5" x2="80" y2="95"><stop offset="0" stop-color="#FBE3A6"/><stop offset=".5" stop-color="#E9BE63"/><stop offset="1" stop-color="#C8923F"/></linearGradient>
+    <radialGradient id="rc-luz"><stop offset="0" stop-color="#FFF6DC"/><stop offset=".3" stop-color="#FCE3A4" stop-opacity=".7"/><stop offset="1" stop-color="#F0C876" stop-opacity="0"/></radialGradient>
+    <linearGradient id="brand-gold" gradientUnits="userSpaceOnUse" x1="40" y1="12" x2="160" y2="188"><stop offset="0" stop-color="#FBE3A6"/><stop offset=".5" stop-color="#E9BE63"/><stop offset="1" stop-color="#C8923F"/></linearGradient>
+    <radialGradient id="brand-star"><stop offset="0" stop-color="#FFF6DC"/><stop offset=".3" stop-color="#FCE3A4" stop-opacity=".75"/><stop offset="1" stop-color="#F0C876" stop-opacity="0"/></radialGradient></defs>
+    <!-- Espiral áurea: cada brazo se acerca al centro 1,618 veces por cuarto de vuelta. -->
+    <symbol id="brand-symbol" viewBox="0 0 200 200"><g class="lines" fill="none" stroke="url(#brand-gold)" stroke-linecap="round" stroke-linejoin="round"><path class="thin" d="M100,12V188M12,100H188"/><circle cx="100" cy="100" r="88"/><circle cx="100" cy="100" r="33.6"/><path d="M100.0,12.0 L107.5,14.6 L114.5,17.8 L121.0,21.5 L127.0,25.7 L132.5,30.2 L137.5,35.1 L141.9,40.2 L145.7,45.6 L148.9,51.1 L151.6,56.7 L153.7,62.4 L155.3,68.1 L156.3,73.7 L156.9,79.3 L156.9,84.7 L156.5,90.0 L155.6,95.1 L154.4,100.0 L152.8,104.6 L150.8,109.0 L148.5,113.0 L145.9,116.7 L143.1,120.1 L140.1,123.2 L136.9,125.9 L133.6,128.2 L130.2,130.2 L126.8,131.9 L123.2,133.2 L119.7,134.2 L116.2,134.8 L112.8,135.2 L109.4,135.2 L106.2,134.9 L103.0,134.4 L100.0,133.6M188.0,100.0 L185.4,107.5 L182.2,114.5 L178.5,121.0 L174.3,127.0 L169.8,132.5 L164.9,137.5 L159.8,141.9 L154.4,145.7 L148.9,148.9 L143.3,151.6 L137.6,153.7 L131.9,155.3 L126.3,156.3 L120.7,156.9 L115.3,156.9 L110.0,156.5 L104.9,155.6 L100.0,154.4 L95.4,152.8 L91.0,150.8 L87.0,148.5 L83.3,145.9 L79.9,143.1 L76.8,140.1 L74.1,136.9 L71.8,133.6 L69.8,130.2 L68.1,126.8 L66.8,123.2 L65.8,119.7 L65.2,116.2 L64.8,112.8 L64.8,109.4 L65.1,106.2 L65.6,103.0 L66.4,100.0M100.0,188.0 L92.5,185.4 L85.5,182.2 L79.0,178.5 L73.0,174.3 L67.5,169.8 L62.5,164.9 L58.1,159.8 L54.3,154.4 L51.1,148.9 L48.4,143.3 L46.3,137.6 L44.7,131.9 L43.7,126.3 L43.1,120.7 L43.1,115.3 L43.5,110.0 L44.4,104.9 L45.6,100.0 L47.2,95.4 L49.2,91.0 L51.5,87.0 L54.1,83.3 L56.9,79.9 L59.9,76.8 L63.1,74.1 L66.4,71.8 L69.8,69.8 L73.2,68.1 L76.8,66.8 L80.3,65.8 L83.8,65.2 L87.2,64.8 L90.6,64.8 L93.8,65.1 L97.0,65.6 L100.0,66.4M12.0,100.0 L14.6,92.5 L17.8,85.5 L21.5,79.0 L25.7,73.0 L30.2,67.5 L35.1,62.5 L40.2,58.1 L45.6,54.3 L51.1,51.1 L56.7,48.4 L62.4,46.3 L68.1,44.7 L73.7,43.7 L79.3,43.1 L84.7,43.1 L90.0,43.5 L95.1,44.4 L100.0,45.6 L104.6,47.2 L109.0,49.2 L113.0,51.5 L116.7,54.1 L120.1,56.9 L123.2,59.9 L125.9,63.1 L128.2,66.4 L130.2,69.8 L131.9,73.2 L133.2,76.8 L134.2,80.3 L134.8,83.8 L135.2,87.2 L135.2,90.6 L134.9,93.8 L134.4,97.0 L133.6,100.0"/><path d="M100.0,133.6 L94.5,131.4 L89.7,128.4 L85.7,124.8 L82.6,120.8 L80.3,116.5 L78.9,112.2 L78.3,107.9 L78.4,103.8 L79.2,100.0 L80.6,96.6 L82.5,93.6 L84.7,91.2 L87.2,89.2 L89.8,87.8 L92.5,86.9 L95.1,86.6 L97.6,86.7 L100.0,87.2 L102.1,88.0 L103.9,89.2 L105.5,90.5 L106.7,92.1 L107.5,93.7 L108.1,95.3 L108.3,97.0 L108.2,98.5 L107.9,100.0 L107.4,101.3 L106.7,102.4 L105.9,103.4 L104.9,104.1 L103.9,104.7 L102.9,105.0 L101.9,105.1 L100.9,105.1 L100.0,104.9 L99.2,104.6 L98.5,104.1 L97.9,103.6 L97.5,103.0 L97.1,102.4 L96.9,101.8 L96.8,101.2 L96.9,100.6 L97.0,100.0 L97.2,99.5 L97.4,99.1 L97.8,98.7 L98.1,98.4 L98.5,98.2 L98.9,98.1 L99.3,98.0 L99.7,98.1 L100.0,98.1 L100.3,98.3 L100.6,98.4 L100.8,98.6 L101.0,98.8 L101.1,99.1 L101.2,99.3 L101.2,99.6 L101.2,99.8 L101.2,100.0"/></g><circle cx="100" cy="100" r="13" fill="url(#brand-star)"/></symbol>
+  </svg>
+  <!-- Portada de apertura (js/opening.js). El nombre lo pone scripts/rebrand.mjs. -->
+  <dialog id="opening" aria-labelledby="opening-name" tabindex="-1">
+    <div class="opening-brand">
+      <div class="opening-mark"><svg class="opening-symbol symbol" viewBox="0 0 200 200" aria-hidden="true"><use href="#brand-symbol"/></svg></div>
+      <div>
+        <p class="opening-name" id="opening-name">SERENITY</p>
+        <p class="opening-line">Meditación cósmica</p>
+      </div>
+    </div>
+    <div class="opening-foot">
+      <button type="button" id="opening-enter">Comenzar</button>
+      <div class="opening-bar" aria-hidden="true"><span></span></div>
+      <p>Respira. Suelta. Fluye.</p>
+    </div>
+  </dialog>
+  <script src="js/opening.js"></script>
+  <a href="#contenido" class="skip-link">Saltar al contenido</a>
+  <!-- Navegación: barra fija abajo en el celular y arriba en pantallas anchas. Cada destino es una sección .view (js/app.js, «Pantallas»). -->
+  <div id="top-inset" aria-hidden="true"></div>
+  <nav class="tabbar" aria-label="Navegación principal">
+    <a class="tab" href="#hoy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><span>Hoy</span></a>
+    <a class="tab" href="#guiadas"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span>Guiadas</span></a>
+    <a class="tab" href="#respirar"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg><span>Respirar</span></a>
+    <a class="tab" href="#perfil"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.5-4.2 3.6-6.8 7.5-6.8s7 2.6 7.5 6.8"/></svg><span>Tu perfil</span></a>
+  </nav>
+  <main id="contenido" tabindex="-1">
+    <!-- Información de la app: aparte de «Tu perfil», que solo tiene lo de la persona. Se ve en las cuatro pantallas de la barra. -->
+    <a class="app-info" id="app-info" href="#sobre" aria-label="Acerca de la app"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.1"/></svg></a>
+    <!-- Hoy: la meditación que toca según la secuencia fija del propósito (js/sequence.js). -->
+    <section class="view" id="hoy" aria-labelledby="hoy-title">
+      <p class="brand"><svg class="symbol" viewBox="0 0 200 200" aria-hidden="true"><use href="#brand-symbol"/></svg><span id="brand-name">SERENITY</span></p>
+      <h1 id="hoy-title" tabindex="-1">Hoy</h1>
+      <p class="lead" id="hoy-lead"></p>
+      <div class="card today-card" id="today-card">
+        <div class="cover today-cover" id="today-cover" hidden><img class="cover-still" alt="" width="1280" height="720"><canvas class="cover-canvas" aria-hidden="true" hidden></canvas><small class="cover-credit" hidden></small><button type="button" class="cover-pause" hidden><span></span></button></div>
+        <div class="card-body">
+          <p class="eyebrow" id="today-eyebrow">Tu meditación de hoy</p>
+          <h2 id="today-title"></h2>
+          <p class="meta" id="today-meta"></p>
+          <p class="today-repeat" id="today-repeat" hidden></p>
+          <div class="today-actions"><button type="button" class="button" id="today-practice">Meditar</button><button type="button" class="secondary-button" id="today-restart" hidden>Empezar de nuevo</button></div>
+        </div>
+      </div>
+      <!-- Día cuya meditación todavía no está grabada: se elige entre las que hay. -->
+      <div class="stack" id="today-choices" hidden>
+        <h2 class="label">Mientras tanto, elige una y suma tu día</h2>
+        <div class="stack" id="today-choice-items"></div>
+      </div>
+      <a class="card progress-card" id="today-progress" href="#perfil" hidden>
+        <svg class="mini-spiral" viewBox="52 38 170 170" aria-hidden="true"><path class="mini-track" d="M200.31,52.36 L202.26,55.71 L204.09,59.12 L205.77,62.57 L207.32,66.05 L208.73,69.58 L210.01,73.13 L211.15,76.71 L212.15,80.30 L213.01,83.91 L213.74,87.53 L214.33,91.15 L214.78,94.77 L215.10,98.38 L215.28,101.98 L215.34,105.57 L215.26,109.13 L215.05,112.67 L214.72,116.18 L214.26,119.66 L213.67,123.10 L212.97,126.49 L212.14,129.84 L211.20,133.13 L210.14,136.37 L208.98,139.55 L207.70,142.67 L206.32,145.72 L204.83,148.70 L203.25,151.61 L201.57,154.45 L199.80,157.20 L197.94,159.87 L195.99,162.46 L193.97,164.96 L191.86,167.37 L189.68,169.69 L187.43,171.91 L185.11,174.04 L182.73,176.07 L180.29,178.00 L177.79,179.83 L175.24,181.56 L172.65,183.18 L170.02,184.70 L167.34,186.11 L164.63,187.42 L161.89,188.62 L159.13,189.71 L156.34,190.69 L153.54,191.57 L150.72,192.34 L147.89,193.00 L145.05,193.55 L142.21,194.00 L139.37,194.34 L136.54,194.57 L133.72,194.71 L130.91,194.73 L128.12,194.66 L125.35,194.48 L122.60,194.20 L119.88,193.83 L117.19,193.36 L114.54,192.79 L111.92,192.13 L109.34,191.38 L106.81,190.54 L104.32,189.61 L101.88,188.60 L99.50,187.50 L97.17,186.33 L94.90,185.08 L92.69,183.75 L90.54,182.35 L88.45,180.88 L86.43,179.35 L84.48,177.75 L82.60,176.09 L80.80,174.37 L79.06,172.60 L77.41,170.77 L75.83,168.90 L74.32,166.98 L72.90,165.02 L71.56,163.02 L70.30,160.98 L69.12,158.91 L68.02,156.81 L67.01,154.68 L66.08,152.53 L65.24,150.36 L64.48,148.17 L63.81,145.97 L63.22,143.76 L62.71,141.54 L62.29,139.32 L61.95,137.09 L61.69,134.87 L61.52,132.65 L61.43,130.44 L61.42,128.24 L61.49,126.05 L61.64,123.88 L61.87,121.73 L62.17,119.60 L62.56,117.50 L63.01,115.42 L63.54,113.37 L64.14,111.36 L64.81,109.38 L65.54,107.43 L66.34,105.53 L67.21,103.67 L68.14,101.85 L69.13,100.07 L70.18,98.34 L71.28,96.67 L72.44,95.04 L73.65,93.46 L74.91,91.94 L76.22,90.48 L77.57,89.07 L78.97,87.72 L80.41,86.43 L81.88,85.20 L83.39,84.03 L84.93,82.93 L86.50,81.88 L88.11,80.90 L89.73,79.99 L91.38,79.14 L93.05,78.36 L94.74,77.64 L96.44,76.98 L98.16,76.40 L99.89,75.88 L101.62,75.43 L103.36,75.04 L105.11,74.72 L106.85,74.46 L108.59,74.27 L110.33,74.14 L112.06,74.08 L113.79,74.08 L115.50,74.15 L117.20,74.27 L118.88,74.46 L120.55,74.71 L122.19,75.02 L123.82,75.38 L125.42,75.80 L127.00,76.28 L128.55,76.81 L130.07,77.40 L131.55,78.03 L133.01,78.72 L134.43,79.46 L135.82,80.24 L137.17,81.07 L138.48,81.94 L139.75,82.85 L140.97,83.81 L142.16,84.80 L143.30,85.83 L144.40,86.90 L145.45,88.00 L146.46,89.13 L147.41,90.28 L148.32,91.47 L149.18,92.68 L149.99,93.92 L150.75,95.18 L151.46,96.46 L152.12,97.75 L152.73,99.06 L153.28,100.39 L153.79,101.73 L154.24,103.07 L154.64,104.43 L154.99,105.79 L155.28,107.15 L155.53,108.52 L155.72,109.89 L155.86,111.25 L155.96,112.61 L156.00,113.97 L155.99,115.32 L155.93,116.66 L155.83,117.99 L155.67,119.31 L155.47,120.61 L155.22,121.90 L154.93,123.17 L154.60,124.43 L154.21,125.66 L153.79,126.87 L153.33,128.06 L152.82,129.22 L152.28,130.36 L151.70,131.47 L151.08,132.55 L150.42,133.60 L149.74,134.63 L149.01,135.62 L148.26,136.58 L147.48,137.50 L146.67,138.39 L145.83,139.25 L144.96,140.07 L144.07,140.85 L143.16,141.59 L142.23,142.30 L141.28,142.97 L140.30,143.60 L139.32,144.19 L138.31,144.74 L137.29,145.25 L136.26,145.72 L135.22,146.15 L134.18,146.54 L133.12,146.89 L132.06,147.20 L130.99,147.46 L129.92,147.69 L128.85,147.88 L127.77,148.02 L126.70,148.13 L125.64,148.19 L124.57,148.22 L123.52,148.21 L122.47,148.16 L121.43,148.07 L120.39,147.94 L119.37,147.78 L118.36,147.58 L117.37,147.35 L116.39,147.08 L115.43,146.78 L114.48,146.44 L113.55,146.07 L112.64,145.67 L111.75,145.24 L110.89,144.78 L110.04,144.29 L109.22,143.77 L108.42,143.23 L107.65,142.66 L106.90,142.07 L106.18,141.45 L105.49,140.81 L104.82,140.15 L104.18,139.47 L103.57,138.77 L102.99,138.05 L102.44,137.32 L101.92,136.57 L101.43,135.81 L100.97,135.03 L100.55,134.24 L100.15,133.44 L99.79,132.63 L99.45,131.82 L99.15,130.99 L98.89,130.16 L98.65,129.33 L98.44,128.49 L98.27,127.65 L98.13,126.81 L98.02,125.97 L97.94,125.14 L97.89,124.30 L97.88,123.47 L97.89,122.64 L97.94,121.82 L98.01,121.00 L98.11,120.19 L98.24,119.39 L98.40,118.61 L98.59,117.83 L98.81,117.06 L99.05,116.31 L99.31,115.57 L99.61,114.84 L99.92,114.13 L100.26,113.44 L100.63,112.76 L101.01,112.10 L101.42,111.46 L101.85,110.84 L102.30,110.23 L102.77,109.65 L103.25,109.09 L103.76,108.55 L104.28,108.03 L104.81,107.53 L105.37,107.06 L105.93,106.60 L106.51,106.18 L107.10,105.77 L107.70,105.39 L108.31,105.04 L108.93,104.71 L109.55,104.40 L110.19,104.12 L110.83,103.86 L111.47,103.63 L112.13,103.42 L112.78,103.24 L113.44,103.08 L114.09,102.95 L114.75,102.84 L115.41,102.76 L116.07,102.70 L116.72,102.67 L117.38,102.66 L118.02,102.67 L118.67,102.71 L119.31,102.77 L119.94,102.86 L120.56,102.96 L121.18,103.09 L121.79,103.24 L122.39,103.41 L122.98,103.60 L123.56,103.82 L124.12,104.05 L124.68,104.30 L125.22,104.57 L125.75,104.86 L126.27,105.16 L126.77,105.48 L127.25,105.82 L127.72,106.18 L128.18,106.55 L128.62,106.93 L129.04,107.33 L129.44,107.74 L129.83,108.16 L130.20,108.59 L130.55,109.03 L130.88,109.49 L131.20,109.95 L131.49,110.42 L131.77,110.90 L132.03,111.39 L132.26,111.88 L132.48,112.38 L132.68,112.88 L132.86,113.39 L133.02,113.90 L133.16,114.41 L133.28,114.93 L133.38,115.44 L133.46,115.96 L133.52,116.48 L133.56,116.99 L133.59,117.50 L133.59,118.02 L133.58,118.52 L133.55,119.03 L133.50,119.53 L133.43,120.02 L133.34,120.51 L133.24,120.99 L133.12,121.47 L132.98,121.94 L132.83,122.40 L132.66,122.85 L132.48,123.30 L132.28,123.73 L132.07,124.15 L131.84,124.57 L131.60,124.97 L131.34,125.36 L131.07,125.74 L130.80,126.11 L130.50,126.46 L130.20,126.80 L129.89,127.13 L129.57,127.45 L129.24,127.75 L128.89,128.04 L128.55,128.31 L128.19,128.57 L127.82,128.81 L127.45,129.04 L127.08,129.25 L126.70,129.45 L126.31,129.64 L125.92,129.81 L125.52,129.96 L125.12,130.10 L124.72,130.22 L124.32,130.33 L123.92,130.42 L123.51,130.50 L123.11,130.56 L122.70,130.61 L122.30,130.64 L121.90,130.65 L121.50,130.66 L121.10,130.64 L120.71,130.62 L120.32,130.57 L119.93,130.52 L119.55,130.45 L119.17,130.37 L118.79,130.27 L118.43,130.16 L118.07,130.04 L117.71,129.91 L117.37,129.76 L117.03,129.60 L116.70,129.43 L116.38,129.25 L116.06,129.06 L115.76,128.86 L115.46,128.65 L115.17,128.43 L114.90,128.20 L114.63,127.96 L114.37,127.72 L114.13,127.46 L113.89,127.20 L113.67,126.93 L113.46,126.66 L113.26,126.38 L113.07,126.09 L112.89,125.80 L112.72,125.51 L112.57,125.21 L112.42,124.90 L112.29,124.59 L112.18,124.28 L112.07,123.97 L111.97,123.66 L111.89,123.34 L111.82,123.03 L111.76,122.71 L111.72,122.39 L111.68,122.08 L111.66,121.76 L111.65,121.44 L111.65,121.13 L111.66,120.82 L111.68,120.51 L111.72,120.20 L111.76,119.90 L111.82,119.60 L111.88,119.31 L111.96,119.01 L112.05,118.73 L112.14,118.45 L112.25,118.17 L112.37,117.90 L112.49,117.63 L112.63,117.37 L112.77,117.12 L112.92,116.88 L113.08,116.64 L113.24,116.41 L113.42,116.18 L113.60,115.97 L113.78,115.76 L113.98,115.56 L114.18,115.37 L114.38,115.19 L114.59,115.01 L114.81,114.85 L115.03,114.69 L115.26,114.54 L115.49,114.41 L115.72,114.28 L115.95,114.16 L116.19,114.05 L116.43,113.95 L116.68,113.85 L116.92,113.77 L117.17,113.70 L117.41,113.64 L117.66,113.58 L117.91,113.54 L118.16,113.50 L118.41,113.48 L118.66,113.46 L118.90,113.45 L119.15,113.45 L119.39,113.46 L119.63,113.48 L119.87,113.51 L120.11,113.55 L120.35,113.59 L120.58,113.65 L120.81,113.71 L121.03,113.78 L121.25,113.85 L121.47,113.94 L121.68,114.03 L121.88,114.13 L122.09,114.23 L122.28,114.35 L122.47,114.47 L122.66,114.59 L122.84,114.72 L123.02,114.86 L123.18,115.00 L123.35,115.15 L123.50,115.30 L123.65,115.46 L123.79,115.62 L123.93,115.79 L124.06,115.96 L124.18,116.13 L124.29,116.31 L124.40,116.49 L124.50,116.67 L124.59,116.85 L124.68,117.04 L124.76,117.23 L124.83,117.42 L124.89,117.61 L124.95,117.81 L125.00,118.00 L125.04,118.20 L125.07,118.39 L125.10,118.59 L125.12,118.78 L125.13,118.97 L125.13,119.17 L125.13,119.36 L125.12,119.55 L125.11,119.74 L125.08,119.93 L125.05,120.11 L125.02,120.30 L124.97,120.48 L124.93,120.66 L124.87,120.83 L124.81,121.00 L124.74,121.17 L124.67,121.34 L124.59,121.50 L124.51,121.66 L124.42,121.81 L124.32,121.96 L124.23,122.11 L124.12,122.25 L124.01,122.38 L123.90,122.51 L123.79,122.64 L123.67,122.76 L123.54,122.88 L123.41,122.99 L123.28,123.09 L123.15,123.19 L123.01,123.29 L122.88,123.38 L122.73,123.46 L122.59,123.54 L122.45,123.61 L122.30,123.68 L122.15,123.74 L122.00,123.79 L121.85,123.84 L121.70,123.88 L121.55,123.92 L121.39,123.95 L121.24,123.98 L121.09,124.00 L120.93,124.01 L120.78,124.02 L120.63,124.02 L120.48,124.02 L120.33,124.01 L120.18,124.00 L120.04,123.98 L119.89,123.96 L119.75,123.93 L119.60,123.89 L119.47,123.86 L119.33,123.81 L119.19,123.76 L119.06,123.71 L118.93,123.65 L118.81,123.59 L118.68,123.52 L118.56,123.45 L118.45,123.38 L118.33,123.30 L118.22,123.22 L118.12,123.13 L118.01,123.05 L117.92,122.95 L117.82,122.86 L117.73,122.76 L117.65,122.66 L117.56,122.56 L117.49,122.45 L117.41,122.35 L117.34,122.24"/><path class="mini-fill" d=""/><circle cx="120" cy="120" r="4"/></svg>
+        <span class="progress-text"><strong id="today-count">0 de 7 días</strong><span id="today-progress-text"></span></span>
+      </a>
+      <!-- Propósito cumplido: se elige el siguiente. -->
+      <div class="stack" id="today-renew" hidden>
+        <fieldset class="option-group">
+          <legend>¿Cuántos días quieres ahora?</legend>
+            <button type="button" class="option-chip" data-next-purpose="1" aria-pressed="false" aria-label="1 día">1</button>
+            <button type="button" class="option-chip" data-next-purpose="7" aria-pressed="true" aria-label="7 días">7</button>
+            <button type="button" class="option-chip" data-next-purpose="14" aria-pressed="false" aria-label="14 días">14</button>
+            <button type="button" class="option-chip" data-next-purpose="21" aria-pressed="false" aria-label="21 días">21</button>
+            <button type="button" class="option-chip" data-next-purpose="40" aria-pressed="false" aria-label="40 días">40</button>
+        </fieldset>
+        <button type="button" class="button" id="profile-new">Comenzar otro propósito</button>
+        <a class="secondary-button" href="#guiadas">Solo meditar hoy</a>
+      </div>
+      <!-- Primera visita: además de probar un minuto, dos maneras de empezar. -->
+      <div class="stack" id="today-start" hidden>
+        <h2 class="label">O empieza de otra manera</h2>
+        <button class="row" type="button" id="start-guided"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span class="row-text"><span class="row-title">Con una voz que te guía</span><span class="row-sub"><span id="start-guided-sub"></span></span></span><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+        <a class="row" href="#perfil"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a1.6 1.6 0 0 1 1.6 1.6 3.4 3.4 0 0 1-3.4 2.6 4.8 4.8 0 0 1-4-5A6.4 6.4 0 0 1 12.6 5a8 8 0 0 1 7.9 8A8.5 8.5 0 0 1 12 21"/></svg><span class="row-text"><span class="row-title">Con un propósito de días</span><span class="row-sub">Elige 1, 7, 14, 21 o 40 días</span></span><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a>
+      </div>
+      <div class="stack" id="today-more">
+        <h2 class="label" id="today-more-title">Otra forma de meditar</h2>
+        <button type="button" class="row" id="breathe-minute"><img class="row-art" src="assets/luz/miniatura-512.jpg" alt="" width="52" height="52" loading="lazy"><span class="row-text"><span class="row-title">Respira con la luz</span><span class="row-sub">1 minuto para inhalar y exhalar con calma</span></span><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+      </div>
+      <!-- Aviso de instalar: una línea al final, solo después de la primera práctica completa y si la app no está instalada. -->
+      <p class="install-hint" id="install-hint" hidden><a href="#instalar">Instala la app en tu celular</a><button type="button" class="install-dismiss" id="install-dismiss" aria-label="No mostrar más el aviso de instalar">×</button></p>
+    </section>
+
+    <section class="view" id="guiadas" aria-labelledby="guiadas-title" hidden>
+      <a class="back" href="#hoy" hidden><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
+      <h1 id="guiadas-title" tabindex="-1">Meditaciones guiadas</h1>
+      <p class="lead">Una voz te acompaña de principio a fin.</p>
+      <!-- Filtro por tema: aparece cuando haya guiadas en más de una categoría. -->
+      <div class="filters" id="guided-filter" role="group" aria-label="Tema" hidden></div>
+      <!-- Buscar y filtrar: aparece desde 7 meditaciones (js/library.js). -->
+      <div class="guided-tools" id="guided-tools" hidden>
+        <div class="search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="guided-search" aria-label="Buscar por nombre o número" placeholder="Buscar" autocomplete="off" enterkeyhint="search" maxlength="60"></div>
+        <div class="filters" id="guided-show" role="group" aria-label="Mostrar">
+          <button type="button" class="option-chip" data-show="todas" aria-pressed="true">Todas</button>
+          <button type="button" class="option-chip" data-show="pendientes" aria-pressed="false">Sin escuchar</button>
+          <button type="button" class="option-chip" data-show="favoritas" aria-pressed="false">Favoritas</button>
+        </div>
+      </div>
+      <p class="note" id="guided-found" role="status"></p>
+      <div class="stack" id="guided-items"></div>
+      <p class="note">Cada meditación que completas suma un día a tu propósito.</p>
+      <div class="card list" id="offline-link" hidden><a class="list-item" href="#sin-conexion">Escuchar sin conexión<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a></div>
+      <details class="launch-details" data-feature="novedades" hidden>
+              <summary>Recibir novedades sobre las próximas meditaciones</summary>
+              <p>Recibe un aviso cuando lancemos nuevas prácticas.</p>
+            <form class="launch-form" id="launch-form">
+              <label for="launch-email">Tu correo electrónico</label>
+              <div class="email-row"><input id="launch-email" name="email" type="email" autocomplete="email" placeholder="nombre@ejemplo.com" maxlength="254" required aria-describedby="launch-note launch-feedback"><button class="button button-subtle" type="submit">Notificarme al lanzar</button></div>
+              <p id="launch-note" class="form-note">Vista previa: este formulario todavía no guarda tu correo ni envía avisos.</p>
+              <p id="launch-feedback" class="form-feedback" role="status"></p>
+            </form>
+            </details>
+    </section>
+
+    <!-- Respiración consciente: una tarjeta por práctica. Al sumar una respiración: su tarjeta aquí y su pantalla con data-parent="respirar". -->
+    <section class="view night" id="respirar" aria-labelledby="respirar-title" hidden>
+      <a class="back" href="#hoy" hidden><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
+      <header>
+        <h1 id="respirar-title" tabindex="-1">Respiración consciente</h1>
+        <p class="lead">¿Qué necesitas hoy?</p>
+      </header>
+      <ul class="practicas">
+        <li><a class="practica" href="#luz"><svg class="geo" viewBox="0 0 100 100" aria-hidden="true"><path class="g3" d="M24,9 L52,9 V93.5"/><path class="g3" d="M52.0,93.5 L55.5,93.1 L59.0,92.3 L62.3,91.2 L65.5,89.6 L68.5,87.8 L71.3,85.6 L73.9,83.1 L76.2,80.4 L78.1,77.4 L79.8,74.3 L81.2,71.0 L82.2,67.6 L82.9,64.1 L83.2,60.5 L83.2,57.0 L82.9,53.5 L82.2,50.1 L81.2,46.8 L79.9,43.7 L78.3,40.7 L76.4,37.9 L74.3,35.4 L71.9,33.2 L69.4,31.2 L66.7,29.6 L63.9,28.3 L61.0,27.3 L58.0,26.6 L55.0,26.3 L52.0,26.3 L49.0,26.7 L46.1,27.4 L43.4,28.4 L40.7,29.7 L38.2,31.3 L35.9,33.1 L33.8,35.2 L31.9,37.5 L30.2,40.0 L28.9,42.6 L27.8,45.4 L26.9,48.2 L26.4,51.1 L26.2,54.1 L26.2,57.0 L26.5,59.9 L27.1,62.7 L28.0,65.4 L29.1,68.0 L30.4,70.4 L32.0,72.6 L33.8,74.7 L35.7,76.5 L37.8,78.0 L40.0,79.3 L42.3,80.4 L44.7,81.2 L47.1,81.7 L49.6,81.9 L52.0,81.8 L54.4,81.5 L56.7,80.9 L59.0,80.1 L61.1,79.0 L63.1,77.7 L64.9,76.1 L66.6,74.4 L68.1,72.6 L69.4,70.6 L70.4,68.4 L71.3,66.2 L71.9,64.0 L72.3,61.6 L72.5,59.3 L72.4,57.0 L72.1,54.7 L71.6,52.5 L70.9,50.4 L70.0,48.4 L68.9,46.5 L67.6,44.8 L66.2,43.2 L64.7,41.9 L63.0,40.7 L61.3,39.7 L59.5,38.9 L57.6,38.4 L55.7,38.0 L53.9,37.9 L52.0,38.0 L50.2,38.3 L48.4,38.8 L46.7,39.5 L45.1,40.4 L43.6,41.4 L42.3,42.6 L41.0,43.9 L39.9,45.3 L39.0,46.9 L38.3,48.5 L37.7,50.1 L37.3,51.8 L37.0,53.6 L36.9,55.3 L37.0,57.0 L37.3,58.7 L37.7,60.3 L38.3,61.8 L39.0,63.2 L39.8,64.6 L40.8,65.8 L41.8,66.9 L43.0,67.8 L44.2,68.6 L45.4,69.2 L46.7,69.7 L48.0,70.1 L49.4,70.3 L50.7,70.3 L52.0,70.2 L53.3,69.9 L54.5,69.5 L55.6,69.0 L56.7,68.3 L57.7,67.6 L58.6,66.7 L59.3,65.8 L60.0,64.8 L60.6,63.7 L61.0,62.6 L61.4,61.5 L61.6,60.3 L61.7,59.2 L61.7,58.1 L61.5,57.0 L61.3,55.9 L61.0,54.9 L60.5,54.0 L60.0,53.1 L59.5,52.4 L58.8,51.7 L58.1,51.1 L57.4,50.5 L56.6,50.1 L55.9,49.8 L55.1,49.6 L54.3,49.5 L53.5,49.4 L52.7,49.5 L52.0,49.7 L51.3,49.9 L50.7,50.2 L50.1,50.6 L49.5,51.0 L49.0,51.5 L48.6,52.0 L48.3,52.6 L48.0,53.1 L47.8,53.7 L47.7,54.3 L47.6,54.9 L47.6,55.5 L47.6,56.0 L47.7,56.5 L47.9,57.0 L48.1,57.4 L48.3,57.8 L48.6,58.2 L48.9,58.5 L49.2,58.7 L49.6,58.9 L49.9,59.0 L50.2,59.1 L50.5,59.2 L50.9,59.1 L51.1,59.1 L51.4,59.0 L51.6,58.8 L51.8,58.7 L52.0,58.5"/></svg><span class="practica-texto"><span class="eyebrow">Ideal para empezar</span><span class="practica-titulo">Respira con la luz</span><span class="practica-para">Enraizar y volver a tu centro</span><span class="practica-dura">1, 3 o 5 min</span></span><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a></li>
+        <li><a class="practica" href="#toroidal"><svg class="geo" viewBox="0 0 100 100" aria-hidden="true"><ellipse class="g2" cx="50" cy="50" rx="46.5" ry="31"/><path class="g0 lejos" d="M57.2,34.8 L57.2,31.4 L57.0,28.2 L56.8,25.3 L56.6,22.9 L56.2,20.9 L55.8,19.4 L55.4,18.5 L54.9,18.2 L54.4,18.4 L53.8,19.2 L53.3,20.6 L52.8,22.5 L52.3,24.9 L51.9,27.7 L51.5,30.9 L51.1,34.3 L50.8,37.9 L50.6,41.7 L50.5,45.4 L50.5,49.0 L50.5,52.5 L50.6,55.7 L50.8,58.5 L51.1,61.0 L51.5,63.0 L51.9,64.5 L52.3,65.4 L52.8,65.7 L53.3,65.5 L53.8,64.6 L54.4,63.2 L54.9,61.3 L55.4,58.9 L55.8,56.1 L56.2,53.0 L56.6,49.5 L56.8,45.9 L57.0,42.2 L57.2,38.5 L57.2,34.8Z"/><path class="g0 lejos" d="M42.8,34.8 L42.8,31.4 L43.0,28.2 L43.2,25.3 L43.4,22.9 L43.8,20.9 L44.2,19.4 L44.6,18.5 L45.1,18.2 L45.6,18.4 L46.2,19.2 L46.7,20.6 L47.2,22.5 L47.7,24.9 L48.1,27.7 L48.5,30.9 L48.9,34.3 L49.2,37.9 L49.4,41.7 L49.5,45.4 L49.5,49.0 L49.5,52.5 L49.4,55.7 L49.2,58.5 L48.9,61.0 L48.5,63.0 L48.1,64.5 L47.7,65.4 L47.2,65.7 L46.7,65.5 L46.2,64.6 L45.6,63.2 L45.1,61.3 L44.6,58.9 L44.2,56.1 L43.8,53.0 L43.4,49.5 L43.2,45.9 L43.0,42.2 L42.8,38.5 L42.8,34.8Z"/><path class="g0 lejos" d="M70.9,36.3 L70.8,32.9 L70.4,29.6 L69.8,26.7 L69.0,24.2 L68.0,22.2 L66.9,20.6 L65.6,19.6 L64.1,19.2 L62.6,19.3 L61.1,20.0 L59.6,21.3 L58.1,23.1 L56.7,25.4 L55.4,28.1 L54.2,31.2 L53.2,34.5 L52.4,38.1 L51.8,41.8 L51.5,45.5 L51.4,49.1 L51.5,52.6 L51.8,55.8 L52.4,58.7 L53.2,61.2 L54.2,63.3 L55.4,64.8 L56.7,65.8 L58.1,66.3 L59.6,66.1 L61.1,65.4 L62.6,64.1 L64.1,62.3 L65.6,60.0 L66.9,57.3 L68.0,54.3 L69.0,50.9 L69.8,47.3 L70.4,43.7 L70.8,40.0 L70.9,36.3Z"/><path class="g0 lejos" d="M29.1,36.3 L29.2,32.9 L29.6,29.6 L30.2,26.7 L31.0,24.2 L32.0,22.2 L33.1,20.6 L34.4,19.6 L35.9,19.2 L37.4,19.3 L38.9,20.0 L40.4,21.3 L41.9,23.1 L43.3,25.4 L44.6,28.1 L45.8,31.2 L46.8,34.5 L47.6,38.1 L48.2,41.8 L48.5,45.5 L48.6,49.1 L48.5,52.6 L48.2,55.8 L47.6,58.7 L46.8,61.2 L45.8,63.3 L44.6,64.8 L43.3,65.8 L41.9,66.3 L40.4,66.1 L38.9,65.4 L37.4,64.1 L35.9,62.3 L34.4,60.0 L33.1,57.3 L32.0,54.3 L31.0,50.9 L30.2,47.3 L29.6,43.7 L29.2,40.0 L29.1,36.3Z"/><path class="g0 lejos" d="M82.5,39.2 L82.3,35.7 L81.8,32.4 L80.9,29.4 L79.6,26.8 L78.1,24.6 L76.3,22.9 L74.2,21.7 L72.0,21.1 L69.7,21.0 L67.3,21.5 L64.9,22.6 L62.6,24.2 L60.4,26.3 L58.4,28.8 L56.6,31.8 L55.0,35.0 L53.8,38.4 L52.9,42.0 L52.3,45.7 L52.1,49.3 L52.3,52.8 L52.9,56.1 L53.8,59.0 L55.0,61.7 L56.6,63.9 L58.4,65.6 L60.4,66.8 L62.6,67.4 L64.9,67.4 L67.3,66.9 L69.7,65.9 L72.0,64.2 L74.2,62.1 L76.3,59.6 L78.1,56.7 L79.6,53.5 L80.9,50.0 L81.8,46.4 L82.3,42.8 L82.5,39.2Z"/><path class="g0 lejos" d="M17.5,39.2 L17.7,35.7 L18.2,32.4 L19.1,29.4 L20.4,26.8 L21.9,24.6 L23.7,22.9 L25.8,21.7 L28.0,21.1 L30.3,21.0 L32.7,21.5 L35.1,22.6 L37.4,24.2 L39.6,26.3 L41.6,28.8 L43.4,31.8 L45.0,35.0 L46.2,38.4 L47.1,42.0 L47.7,45.7 L47.9,49.3 L47.7,52.8 L47.1,56.1 L46.2,59.0 L45.0,61.7 L43.4,63.9 L41.6,65.6 L39.6,66.8 L37.4,67.4 L35.1,67.4 L32.7,66.9 L30.3,65.9 L28.0,64.2 L25.8,62.1 L23.7,59.6 L21.9,56.7 L20.4,53.5 L19.1,50.0 L18.2,46.4 L17.7,42.8 L17.5,39.2Z"/><path class="g0 lejos" d="M91.0,43.0 L90.8,39.5 L90.0,36.2 L88.9,33.1 L87.3,30.3 L85.4,27.9 L83.1,26.0 L80.5,24.6 L77.7,23.7 L74.8,23.4 L71.8,23.6 L68.8,24.4 L65.9,25.7 L63.1,27.5 L60.6,29.8 L58.3,32.5 L56.3,35.6 L54.8,38.9 L53.6,42.4 L52.9,46.0 L52.7,49.5 L52.9,53.1 L53.6,56.4 L54.8,59.5 L56.3,62.3 L58.3,64.6 L60.6,66.6 L63.1,68.0 L65.9,68.9 L68.8,69.2 L71.8,69.0 L74.8,68.2 L77.7,66.9 L80.5,65.0 L83.1,62.7 L85.4,60.0 L87.3,57.0 L88.9,53.7 L90.0,50.2 L90.8,46.6 L91.0,43.0Z"/><path class="g0 lejos" d="M9.0,43.0 L9.2,39.5 L10.0,36.2 L11.1,33.1 L12.7,30.3 L14.6,27.9 L16.9,26.0 L19.5,24.6 L22.3,23.7 L25.2,23.4 L28.2,23.6 L31.2,24.4 L34.1,25.7 L36.9,27.5 L39.4,29.8 L41.7,32.5 L43.7,35.6 L45.2,38.9 L46.4,42.4 L47.1,46.0 L47.3,49.5 L47.1,53.1 L46.4,56.4 L45.2,59.5 L43.7,62.3 L41.7,64.6 L39.4,66.6 L36.9,68.0 L34.1,68.9 L31.2,69.2 L28.2,69.0 L25.2,68.2 L22.3,66.9 L19.5,65.0 L16.9,62.7 L14.6,60.0 L12.7,57.0 L11.1,53.7 L10.0,50.2 L9.2,46.6 L9.0,43.0Z"/><path class="g0 lejos" d="M95.4,47.6 L95.2,44.1 L94.4,40.6 L93.1,37.4 L91.4,34.5 L89.2,31.9 L86.7,29.7 L83.8,28.0 L80.8,26.8 L77.5,26.1 L74.2,26.0 L70.9,26.5 L67.6,27.5 L64.6,29.0 L61.7,31.0 L59.2,33.5 L57.0,36.3 L55.3,39.4 L54.0,42.8 L53.2,46.3 L53.0,49.8 L53.2,53.4 L54.0,56.8 L55.3,60.0 L57.0,63.0 L59.2,65.6 L61.7,67.7 L64.6,69.5 L67.6,70.7 L70.9,71.3 L74.2,71.4 L77.5,71.0 L80.8,70.0 L83.8,68.4 L86.7,66.4 L89.2,64.0 L91.4,61.2 L93.1,58.0 L94.4,54.7 L95.2,51.2 L95.4,47.6Z"/><path class="g0 lejos" d="M4.6,47.6 L4.8,44.1 L5.6,40.6 L6.9,37.4 L8.6,34.5 L10.8,31.9 L13.3,29.7 L16.2,28.0 L19.2,26.8 L22.5,26.1 L25.8,26.0 L29.1,26.5 L32.4,27.5 L35.4,29.0 L38.3,31.0 L40.8,33.5 L43.0,36.3 L44.7,39.4 L46.0,42.8 L46.8,46.3 L47.0,49.8 L46.8,53.4 L46.0,56.8 L44.7,60.0 L43.0,63.0 L40.8,65.6 L38.3,67.7 L35.4,69.5 L32.4,70.7 L29.1,71.3 L25.8,71.4 L22.5,71.0 L19.2,70.0 L16.2,68.4 L13.3,66.4 L10.8,64.0 L8.6,61.2 L6.9,58.0 L5.6,54.7 L4.8,51.2 L4.6,47.6Z"/><path class="g1" d="M95.4,52.4 L95.2,48.8 L94.4,45.3 L93.1,42.0 L91.4,38.8 L89.2,36.0 L86.7,33.6 L83.8,31.6 L80.8,30.0 L77.5,29.0 L74.2,28.6 L70.9,28.7 L67.6,29.3 L64.6,30.5 L61.7,32.3 L59.2,34.4 L57.0,37.0 L55.3,40.0 L54.0,43.2 L53.2,46.6 L53.0,50.2 L53.2,53.7 L54.0,57.2 L55.3,60.6 L57.0,63.7 L59.2,66.5 L61.7,69.0 L64.6,71.0 L67.6,72.5 L70.9,73.5 L74.2,74.0 L77.5,73.9 L80.8,73.2 L83.8,72.0 L86.7,70.3 L89.2,68.1 L91.4,65.5 L93.1,62.6 L94.4,59.4 L95.2,55.9 L95.4,52.4Z"/><path class="g1" d="M4.6,52.4 L4.8,48.8 L5.6,45.3 L6.9,42.0 L8.6,38.8 L10.8,36.0 L13.3,33.6 L16.2,31.6 L19.2,30.0 L22.5,29.0 L25.8,28.6 L29.1,28.7 L32.4,29.3 L35.4,30.5 L38.3,32.3 L40.8,34.4 L43.0,37.0 L44.7,40.0 L46.0,43.2 L46.8,46.6 L47.0,50.2 L46.8,53.7 L46.0,57.2 L44.7,60.6 L43.0,63.7 L40.8,66.5 L38.3,69.0 L35.4,71.0 L32.4,72.5 L29.1,73.5 L25.8,74.0 L22.5,73.9 L19.2,73.2 L16.2,72.0 L13.3,70.3 L10.8,68.1 L8.6,65.5 L6.9,62.6 L5.6,59.4 L4.8,55.9 L4.6,52.4Z"/><path class="g1" d="M91.0,57.0 L90.8,53.4 L90.0,49.8 L88.9,46.3 L87.3,43.0 L85.4,40.0 L83.1,37.3 L80.5,35.0 L77.7,33.1 L74.8,31.8 L71.8,31.0 L68.8,30.8 L65.9,31.1 L63.1,32.0 L60.6,33.4 L58.3,35.4 L56.3,37.7 L54.8,40.5 L53.6,43.6 L52.9,46.9 L52.7,50.5 L52.9,54.0 L53.6,57.6 L54.8,61.1 L56.3,64.4 L58.3,67.5 L60.6,70.2 L63.1,72.5 L65.9,74.3 L68.8,75.6 L71.8,76.4 L74.8,76.6 L77.7,76.3 L80.5,75.4 L83.1,74.0 L85.4,72.1 L87.3,69.7 L88.9,66.9 L90.0,63.8 L90.8,60.5 L91.0,57.0Z"/><path class="g1" d="M9.0,57.0 L9.2,53.4 L10.0,49.8 L11.1,46.3 L12.7,43.0 L14.6,40.0 L16.9,37.3 L19.5,35.0 L22.3,33.1 L25.2,31.8 L28.2,31.0 L31.2,30.8 L34.1,31.1 L36.9,32.0 L39.4,33.4 L41.7,35.4 L43.7,37.7 L45.2,40.5 L46.4,43.6 L47.1,46.9 L47.3,50.5 L47.1,54.0 L46.4,57.6 L45.2,61.1 L43.7,64.4 L41.7,67.5 L39.4,70.2 L36.9,72.5 L34.1,74.3 L31.2,75.6 L28.2,76.4 L25.2,76.6 L22.3,76.3 L19.5,75.4 L16.9,74.0 L14.6,72.1 L12.7,69.7 L11.1,66.9 L10.0,63.8 L9.2,60.5 L9.0,57.0Z"/><path class="g1" d="M82.5,60.8 L82.3,57.2 L81.8,53.6 L80.9,50.0 L79.6,46.5 L78.1,43.3 L76.3,40.4 L74.2,37.9 L72.0,35.8 L69.7,34.1 L67.3,33.1 L64.9,32.6 L62.6,32.6 L60.4,33.2 L58.4,34.4 L56.6,36.1 L55.0,38.3 L53.8,41.0 L52.9,43.9 L52.3,47.2 L52.1,50.7 L52.3,54.3 L52.9,58.0 L53.8,61.6 L55.0,65.0 L56.6,68.2 L58.4,71.2 L60.4,73.7 L62.6,75.8 L64.9,77.4 L67.3,78.5 L69.7,79.0 L72.0,78.9 L74.2,78.3 L76.3,77.1 L78.1,75.4 L79.6,73.2 L80.9,70.6 L81.8,67.6 L82.3,64.3 L82.5,60.8Z"/><path class="g1" d="M17.5,60.8 L17.7,57.2 L18.2,53.6 L19.1,50.0 L20.4,46.5 L21.9,43.3 L23.7,40.4 L25.8,37.9 L28.0,35.8 L30.3,34.1 L32.7,33.1 L35.1,32.6 L37.4,32.6 L39.6,33.2 L41.6,34.4 L43.4,36.1 L45.0,38.3 L46.2,41.0 L47.1,43.9 L47.7,47.2 L47.9,50.7 L47.7,54.3 L47.1,58.0 L46.2,61.6 L45.0,65.0 L43.4,68.2 L41.6,71.2 L39.6,73.7 L37.4,75.8 L35.1,77.4 L32.7,78.5 L30.3,79.0 L28.0,78.9 L25.8,78.3 L23.7,77.1 L21.9,75.4 L20.4,73.2 L19.1,70.6 L18.2,67.6 L17.7,64.3 L17.5,60.8Z"/><path class="g1" d="M70.9,63.7 L70.8,60.0 L70.4,56.3 L69.8,52.7 L69.0,49.1 L68.0,45.7 L66.9,42.7 L65.6,40.0 L64.1,37.7 L62.6,35.9 L61.1,34.6 L59.6,33.9 L58.1,33.7 L56.7,34.2 L55.4,35.2 L54.2,36.7 L53.2,38.8 L52.4,41.3 L51.8,44.2 L51.5,47.4 L51.4,50.9 L51.5,54.5 L51.8,58.2 L52.4,61.9 L53.2,65.5 L54.2,68.8 L55.4,71.9 L56.7,74.6 L58.1,76.9 L59.6,78.7 L61.1,80.0 L62.6,80.7 L64.1,80.8 L65.6,80.4 L66.9,79.4 L68.0,77.8 L69.0,75.8 L69.8,73.3 L70.4,70.4 L70.8,67.1 L70.9,63.7Z"/><path class="g1" d="M29.1,63.7 L29.2,60.0 L29.6,56.3 L30.2,52.7 L31.0,49.1 L32.0,45.7 L33.1,42.7 L34.4,40.0 L35.9,37.7 L37.4,35.9 L38.9,34.6 L40.4,33.9 L41.9,33.7 L43.3,34.2 L44.6,35.2 L45.8,36.7 L46.8,38.8 L47.6,41.3 L48.2,44.2 L48.5,47.4 L48.6,50.9 L48.5,54.5 L48.2,58.2 L47.6,61.9 L46.8,65.5 L45.8,68.8 L44.6,71.9 L43.3,74.6 L41.9,76.9 L40.4,78.7 L38.9,80.0 L37.4,80.7 L35.9,80.8 L34.4,80.4 L33.1,79.4 L32.0,77.8 L31.0,75.8 L30.2,73.3 L29.6,70.4 L29.2,67.1 L29.1,63.7Z"/><path class="g1" d="M57.2,65.2 L57.2,61.5 L57.0,57.8 L56.8,54.1 L56.6,50.5 L56.2,47.0 L55.8,43.9 L55.4,41.1 L54.9,38.7 L54.4,36.8 L53.8,35.4 L53.3,34.5 L52.8,34.3 L52.3,34.6 L51.9,35.5 L51.5,37.0 L51.1,39.0 L50.8,41.5 L50.6,44.3 L50.5,47.5 L50.5,51.0 L50.5,54.6 L50.6,58.3 L50.8,62.1 L51.1,65.7 L51.5,69.1 L51.9,72.3 L52.3,75.1 L52.8,77.5 L53.3,79.4 L53.8,80.8 L54.4,81.6 L54.9,81.8 L55.4,81.5 L55.8,80.6 L56.2,79.1 L56.6,77.1 L56.8,74.7 L57.0,71.8 L57.2,68.6 L57.2,65.2Z"/><path class="g1" d="M42.8,65.2 L42.8,61.5 L43.0,57.8 L43.2,54.1 L43.4,50.5 L43.8,47.0 L44.2,43.9 L44.6,41.1 L45.1,38.7 L45.6,36.8 L46.2,35.4 L46.7,34.5 L47.2,34.3 L47.7,34.6 L48.1,35.5 L48.5,37.0 L48.9,39.0 L49.2,41.5 L49.4,44.3 L49.5,47.5 L49.5,51.0 L49.5,54.6 L49.4,58.3 L49.2,62.1 L48.9,65.7 L48.5,69.1 L48.1,72.3 L47.7,75.1 L47.2,77.5 L46.7,79.4 L46.2,80.8 L45.6,81.6 L45.1,81.8 L44.6,81.5 L44.2,80.6 L43.8,79.1 L43.4,77.1 L43.2,74.7 L43.0,71.8 L42.8,68.6 L42.8,65.2Z"/><circle cx="50" cy="50" r="13" fill="url(#rc-luz)"/></svg><span class="practica-texto"><span class="practica-titulo">Flujo toroidal</span><span class="practica-para">Llevar calma al corazón</span><span class="practica-dura">3 o 5 min</span></span><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a></li>
+        <li><a class="practica" href="#cuadrada"><svg class="geo" viewBox="0 0 100 100" aria-hidden="true"><circle class="g1 lejos" cx="50" cy="50" r="44"/><rect class="g1 lejos" x="31" y="31" width="38" height="38" rx="5"/><rect class="g3" x="21" y="21" width="58" height="58" rx="9"/><circle cx="64" cy="21" r="13" fill="url(#rc-luz)"/><circle cx="64" cy="21" r="3.6" fill="#FFF6DC"/></svg><span class="practica-texto"><span class="practica-titulo">Equilibrio cuadrado</span><span class="practica-para">Pausar y aclarar la mente</span><span class="practica-dura">1 o 3 min</span></span><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a></li>
+        <li><a class="practica" href="#nocturna"><svg class="geo" viewBox="0 0 100 100" aria-hidden="true"><path class="g1 lejos" transform="rotate(22.5 50 50)" d="M50,45 C35,33.8 38.0,17.8 50,5 C62.0,17.8 65,33.8 50,45Z"/><path class="g1 lejos" transform="rotate(67.5 50 50)" d="M50,45 C35,33.8 38.0,17.8 50,5 C62.0,17.8 65,33.8 50,45Z"/><path class="g1 lejos" transform="rotate(112.5 50 50)" d="M50,45 C35,33.8 38.0,17.8 50,5 C62.0,17.8 65,33.8 50,45Z"/><path class="g1 lejos" transform="rotate(157.5 50 50)" d="M50,45 C35,33.8 38.0,17.8 50,5 C62.0,17.8 65,33.8 50,45Z"/><path class="g1 lejos" transform="rotate(202.5 50 50)" d="M50,45 C35,33.8 38.0,17.8 50,5 C62.0,17.8 65,33.8 50,45Z"/><path class="g1 lejos" transform="rotate(247.5 50 50)" d="M50,45 C35,33.8 38.0,17.8 50,5 C62.0,17.8 65,33.8 50,45Z"/><path class="g1 lejos" transform="rotate(292.5 50 50)" d="M50,45 C35,33.8 38.0,17.8 50,5 C62.0,17.8 65,33.8 50,45Z"/><path class="g1 lejos" transform="rotate(337.5 50 50)" d="M50,45 C35,33.8 38.0,17.8 50,5 C62.0,17.8 65,33.8 50,45Z"/><path class="g2 petalo" transform="rotate(0 50 50)" d="M50,45 C37,36.0 39.6,23.2 50,13 C60.4,23.2 63,36.0 50,45Z"/><path class="g2 petalo" transform="rotate(45 50 50)" d="M50,45 C37,36.0 39.6,23.2 50,13 C60.4,23.2 63,36.0 50,45Z"/><path class="g2 petalo" transform="rotate(90 50 50)" d="M50,45 C37,36.0 39.6,23.2 50,13 C60.4,23.2 63,36.0 50,45Z"/><path class="g2 petalo" transform="rotate(135 50 50)" d="M50,45 C37,36.0 39.6,23.2 50,13 C60.4,23.2 63,36.0 50,45Z"/><path class="g2 petalo" transform="rotate(180 50 50)" d="M50,45 C37,36.0 39.6,23.2 50,13 C60.4,23.2 63,36.0 50,45Z"/><path class="g2 petalo" transform="rotate(225 50 50)" d="M50,45 C37,36.0 39.6,23.2 50,13 C60.4,23.2 63,36.0 50,45Z"/><path class="g2 petalo" transform="rotate(270 50 50)" d="M50,45 C37,36.0 39.6,23.2 50,13 C60.4,23.2 63,36.0 50,45Z"/><path class="g2 petalo" transform="rotate(315 50 50)" d="M50,45 C37,36.0 39.6,23.2 50,13 C60.4,23.2 63,36.0 50,45Z"/><circle cx="50" cy="50" r="14" fill="url(#rc-luz)"/></svg><span class="practica-texto"><span class="practica-titulo">Pausa nocturna</span><span class="practica-para">Soltar el día antes de descansar</span><span class="practica-dura">3 o 7 min</span></span><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a></li>
+      </ul>
+    </section>
+
+    <section class="view night" id="luz" data-parent="respirar" aria-labelledby="luz-title" hidden>
+      <a class="back" href="#respirar"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
+      <h1 id="luz-title" tabindex="-1">Respira con la luz</h1>
+      <div class="card toroid-card">
+        <div class="toroid-main">
+        <div class="toroid-art" aria-hidden="true"><canvas></canvas></div>
+        <div class="card-body">
+          <p class="meta partes"><span>Descenso de luz en siete niveles</span> <span><i>·</i>Calma y presencia</span></p>
+          <div class="toroid-how">
+            <p><strong>Sigue la luz:</strong> baja e inhalas <span data-part="inhala">4</span> segundos, reposa y sostienes <span data-part="sosten">2</span>, sube y exhalas <span data-part="exhala">6</span>.</p>
+          </div>
+          <fieldset class="option-group" id="breath-rhythm">
+            <legend class="visually-hidden">Ritmo: segundos para inhalar, sostener y exhalar</legend>
+            <button type="button" class="option-chip" data-breath-rhythm="4-2-6" aria-pressed="true">Con pausa <span>4 · 2 · 6<span class="visually-hidden"> segundos para inhalar, sostener y exhalar</span></span></button>
+            <button type="button" class="option-chip" data-breath-rhythm="5-1-6" aria-pressed="false">Pausa breve <span>5 · 1 · 6<span class="visually-hidden"> segundos para inhalar, sostener y exhalar</span></span></button>
+          </fieldset>
+          <fieldset class="option-group" id="breath-minutes">
+            <legend class="visually-hidden">Minutos de «Respira con la luz»</legend>
+            <button type="button" class="option-chip" data-breath-minutes="1" aria-pressed="true">1 min</button>
+            <button type="button" class="option-chip" data-breath-minutes="3" aria-pressed="false">3 min</button>
+            <button type="button" class="option-chip" data-breath-minutes="5" aria-pressed="false">5 min</button>
+          </fieldset>
+          <button type="button" class="button" id="breath-practice" data-breath-start>Empezar · 1 min</button>
+        </div>
+        </div>
+        <div class="card-body toroid-more">
+          <details class="ayuda">
+            <summary><span>Cómo te ayuda esta práctica</span></summary>
+            <p>Al seguir la espiral de arriba hacia abajo, invitas a tu atención a bajar desde el ruido mental hacia la quietud de tu cuerpo. Cada vuelta funciona como un escalón suave que libera la tensión acumulada del día y te devuelve una sensación firme de calma, claridad y arraigo en el momento presente.</p>
+          </details>
+          <details class="guided-text breath-levels">
+            <summary>Qué es el Cho Ku Rei y sus siete niveles</summary>
+            <div class="guided-text-body">
+              <p><strong>Qué significa.</strong> Es un símbolo del Reiki, una práctica japonesa del siglo XX. Suele traducirse como «espíritu directo»: una invitación a volver a quien eres de verdad. En Occidente también se enseña como «pon aquí la energía».</p>
+              <p><strong>Para qué se usa.</strong> En la tradición del Reiki acompaña el gesto de reunir la energía. Aquí su espiral guía tu atención, vuelta a vuelta, hacia el centro.</p>
+              <p><strong>El ritmo.</strong> La espiral del símbolo acompaña tu respiración. Los números son los segundos para inhalar, sostener y exhalar. Elige el que te resulte más natural.</p>
+              <p><strong>Los siete niveles.</strong> Cuando inhalas, la luz baja por siete puntos: corona, tercer ojo, garganta, corazón, plexo solar, sacro y raíz. Cuando exhalas, te ilumina por completo.</p>
+              <table><thead><tr><th scope="col">Nivel</th><th scope="col">Para llevar la atención a</th><th scope="col">Tono</th></tr></thead><tbody>
+                <tr><th scope="row">Corona</th><td>Claridad</td><td>963 Hz</td></tr><tr><th scope="row">Tercer ojo</th><td>Intuición</td><td>852 Hz</td></tr><tr><th scope="row">Garganta</th><td>Expresión</td><td>741 Hz</td></tr><tr><th scope="row">Corazón</th><td>Calma</td><td>639 Hz</td></tr><tr><th scope="row">Plexo solar</th><td>Fuerza</td><td>528 Hz</td></tr><tr><th scope="row">Sacro</th><td>Fluidez</td><td>417 Hz</td></tr><tr><th scope="row">Raíz</th><td>Anclaje</td><td>396 Hz</td></tr>
+              </tbody></table>
+              <p>Los tonos se oyen si eliges el sonido «Cuencos». Estos centros y tonos vienen de tradiciones de bienestar: tómalos como una guía para tu atención.</p>
+              <p>Si te mareas o algo te incomoda, haz una pausa y vuelve a tu respiración de siempre.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="view night" id="toroidal" data-parent="respirar" aria-labelledby="toroidal-title" hidden>
+      <a class="back" href="#respirar"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
+      <h1 id="toroidal-title" tabindex="-1">Flujo toroidal</h1>
+      <div class="card toroid-card">
+        <div class="toroid-main">
+        <div class="toroid-art" aria-hidden="true"><canvas></canvas></div>
+        <div class="card-body">
+          <p class="meta">Respiración circular · Armonía y apertura</p>
+          <div class="toroid-how">
+            <p><strong>Inhala 5 segundos:</strong> la luz sube y se abre.</p>
+            <p><strong>Exhala 5 segundos:</strong> te rodea y vuelve al corazón.</p>
+          </div>
+          <fieldset class="option-group" id="toroidal-minutes">
+            <legend class="visually-hidden">Minutos de «Flujo toroidal»</legend>
+            <button type="button" class="option-chip" data-breath-minutes="3" aria-pressed="true">3 min</button>
+            <button type="button" class="option-chip" data-breath-minutes="5" aria-pressed="false">5 min</button>
+          </fieldset>
+          <button type="button" class="button" id="toroidal-practice" data-breath-start>Empezar · 3 min</button>
+        </div>
+        </div>
+        <div class="card-body toroid-more">
+          <details class="ayuda">
+            <summary><span>Cómo te ayuda esta práctica</span></summary>
+            <p>Respirar de forma continua y sin pausas bruscas ayuda a sincronizar el ritmo de tu respiración con los latidos de tu corazón. Visualizar la luz expandiéndose desde el pecho hacia todo tu entorno suaviza la carga emocional, disuelve la sensación de prisa y te envuelve en un estado de serenidad y equilibrio interior.</p>
+          </details>
+          <details class="guided-text">
+            <summary>Más sobre esta práctica</summary>
+            <div class="guided-text-body">
+              <p>Mira la luz, o cierra los ojos y sigue el sonido. No hay pausas: una respiración sigue a la otra. Si cinco segundos te resultan largos, respira a tu medida.</p>
+              <p>Cuida tu ritmo: si te mareas o algo te incomoda, haz una pausa y vuelve a tu respiración de siempre.</p>
+              <p>El toroide es una forma parecida a un anillo. Aquí es una imagen para guiar tu atención.</p>
+              <p>El tono de 639 Hz y el pulso suave son parte del sonido que te acompaña.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="view night" id="cuadrada" data-parent="respirar" aria-labelledby="cuadrada-title" hidden>
+      <a class="back" href="#respirar"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
+      <h1 id="cuadrada-title" tabindex="-1">Equilibrio cuadrado</h1>
+      <div class="card toroid-card">
+        <div class="toroid-main">
+        <div class="toroid-art" aria-hidden="true"><canvas></canvas></div>
+        <div class="card-body">
+          <p class="meta">Ritmo en cuatro tiempos · Claridad y enfoque</p>
+          <div class="toroid-how">
+            <p><strong>Sigue la luz, 4 segundos por lado:</strong> inhala, sostén, exhala y descansa.</p>
+          </div>
+          <fieldset class="option-group" id="cuadrada-minutes">
+            <legend class="visually-hidden">Minutos de «Equilibrio cuadrado»</legend>
+            <button type="button" class="option-chip" data-breath-minutes="1" aria-pressed="true">1 min</button>
+            <button type="button" class="option-chip" data-breath-minutes="3" aria-pressed="false">3 min</button>
+          </fieldset>
+          <button type="button" class="button" id="cuadrada-practice" data-breath-start>Empezar · 1 min</button>
+        </div>
+        </div>
+        <div class="card-body toroid-more">
+          <details class="ayuda">
+            <summary><span>Cómo te ayuda esta práctica</span></summary>
+            <p>Cuando los pensamientos van demasiado rápido, darle a la mente un recorrido ordenado en cuatro tiempos iguales actúa como un ancla inmediata. Este ritmo pausado y predecible calma el sistema nervioso, detiene la agitación mental y te devuelve el control y la claridad en apenas un par de minutos.</p>
+          </details>
+          <details class="guided-text">
+            <summary>Más sobre esta práctica</summary>
+            <div class="guided-text-body">
+              <p>Mira la luz, o cierra los ojos y sigue el sonido: cada lado tiene su nota, que vibra hasta que empieza la siguiente. La lluvia crece cuando inhalas y se va cuando exhalas.</p>
+              <p>Las pausas son un descanso, sin apretar ni forzar. Si cuatro segundos te resultan largos, respira a tu medida y deja que la luz siga.</p>
+              <p>Cuida tu ritmo: si te mareas o algo te incomoda, haz una pausa y vuelve a tu respiración de siempre. Si tienes un problema del corazón o de los pulmones, o estás embarazada, consulta antes con un profesional de la salud.</p>
+              <p>También se la conoce como respiración cuadrada, o Sama Vritti en el yoga. Se hacen vueltas completas de 16 segundos: 4 vueltas en la de 1 minuto y 11 en la de 3.</p>
+              <p>Las notas están afinadas a 432 Hz y son parte del sonido que te acompaña.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="view night" id="nocturna" data-parent="respirar" aria-labelledby="nocturna-title" hidden>
+      <a class="back" href="#respirar"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
+      <h1 id="nocturna-title" tabindex="-1">Pausa nocturna</h1>
+      <div class="card toroid-card">
+        <div class="toroid-main">
+        <div class="toroid-art" aria-hidden="true"><canvas></canvas></div>
+        <div class="card-body">
+          <p class="meta">Exhalación prolongada · Descanso profundo</p>
+          <div class="toroid-how">
+            <p><strong>Respira con la flor:</strong> se abre e inhalas <span data-part="inhala">4</span> segundos, irradia y sostienes <span data-part="sosten">7</span>, se pliega y exhalas <span data-part="exhala">8</span>.</p>
+          </div>
+          <fieldset class="option-group" id="nocturna-rhythm">
+            <legend class="visually-hidden">Ritmo: segundos para inhalar, sostener y exhalar</legend>
+            <button type="button" class="option-chip" data-breath-rhythm="4-7-8" aria-pressed="true">Clásica <span>4 · 7 · 8<span class="visually-hidden"> segundos para inhalar, sostener y exhalar</span></span></button>
+            <button type="button" class="option-chip" data-breath-rhythm="4-4-6" aria-pressed="false">Más suave <span>4 · 4 · 6<span class="visually-hidden"> segundos para inhalar, sostener y exhalar</span></span></button>
+          </fieldset>
+          <fieldset class="option-group" id="nocturna-minutes">
+            <legend class="visually-hidden">Minutos de «Pausa nocturna»</legend>
+            <button type="button" class="option-chip" data-breath-minutes="3" aria-pressed="true">3 min</button>
+            <button type="button" class="option-chip" data-breath-minutes="7" aria-pressed="false">7 min</button>
+          </fieldset>
+          <button type="button" class="button" id="nocturna-practice" data-breath-start>Empezar · 3 min</button>
+        </div>
+        </div>
+        <div class="card-body toroid-more">
+          <details class="ayuda">
+            <summary><span>Cómo te ayuda esta práctica</span></summary>
+            <p>Al hacer que la exhalación sea más larga que la inhalación, le envías a todo tu cuerpo la señal natural de que está a salvo y puede soltar el estado de alerta. Es una invitación suave para aflojar los hombros, aquietar la mente al final del día y preparar el terreno para un sueño reparador.</p>
+          </details>
+          <details class="guided-text">
+            <summary>Más sobre esta práctica</summary>
+            <div class="guided-text-body">
+              <p><strong>Antes de empezar.</strong> Hazla en la cama o en un sillón, nunca en el agua ni al manejar. Si estás embarazada, o tienes un problema del corazón, de los pulmones o de la presión, no retengas el aire sin consultarlo antes con un profesional de la salud.</p>
+              <p><strong>Sin exigencias.</strong> Si sostener te cuesta, elige «Más suave» o suelta el aire cuando lo necesites. Si te mareas o te falta el aire, detente y vuelve a tu respiración de siempre.</p>
+              <p><strong>Las pausas.</strong> Cada pocas respiraciones, la flor descansa y tú también: respiras a tu ritmo. Dos toques suaves te avisan cuándo seguir.</p>
+              <p><strong>El sonido.</strong> Cada fase tiene su cuenco, que vibra hasta que termina: uno claro para inhalar, uno más agudo para sostener y uno grave para exhalar. Puedes cerrar los ojos.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tu perfil: solo lo de quien usa la app. Lo de la app va en #sobre. Un propósito global. Cualquier meditación completada suma su día. -->
+    <section class="view" id="perfil" aria-labelledby="perfil-title" hidden>
+      <a class="back" href="#hoy" hidden><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
+      <h1 id="perfil-title" tabindex="-1">Tu perfil</h1>
+      <p class="lead">Tus días de meditación y tus datos.</p>
+      <div class="card profile-panel">
+        <div class="profile-visual">
+              <div id="profile-meter" class="profile-meter" role="progressbar" aria-label="Avance de tu propósito" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" aria-valuetext="0 de 7 días completados">
+                <svg viewBox="52 38 170 170" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="profile-gold" gradientUnits="userSpaceOnUse" x1="215" y1="52" x2="52" y2="205"><stop stop-color="#C9963A"/><stop offset=".55" stop-color="#E1B354"/><stop offset="1" stop-color="#FCE794"/></linearGradient>
+                    <radialGradient id="profile-glow"><stop offset="0" stop-color="#FCE794" stop-opacity=".55"/><stop offset=".45" stop-color="#E1B354" stop-opacity=".18"/><stop offset="1" stop-color="#E1B354" stop-opacity="0"/></radialGradient>
+                  </defs>
+                  <circle class="profile-halo" cx="120" cy="120" r="40" fill="url(#profile-glow)"/>
+                  <path class="profile-track" d="M200.31,52.36 L202.26,55.71 L204.09,59.12 L205.77,62.57 L207.32,66.05 L208.73,69.58 L210.01,73.13 L211.15,76.71 L212.15,80.30 L213.01,83.91 L213.74,87.53 L214.33,91.15 L214.78,94.77 L215.10,98.38 L215.28,101.98 L215.34,105.57 L215.26,109.13 L215.05,112.67 L214.72,116.18 L214.26,119.66 L213.67,123.10 L212.97,126.49 L212.14,129.84 L211.20,133.13 L210.14,136.37 L208.98,139.55 L207.70,142.67 L206.32,145.72 L204.83,148.70 L203.25,151.61 L201.57,154.45 L199.80,157.20 L197.94,159.87 L195.99,162.46 L193.97,164.96 L191.86,167.37 L189.68,169.69 L187.43,171.91 L185.11,174.04 L182.73,176.07 L180.29,178.00 L177.79,179.83 L175.24,181.56 L172.65,183.18 L170.02,184.70 L167.34,186.11 L164.63,187.42 L161.89,188.62 L159.13,189.71 L156.34,190.69 L153.54,191.57 L150.72,192.34 L147.89,193.00 L145.05,193.55 L142.21,194.00 L139.37,194.34 L136.54,194.57 L133.72,194.71 L130.91,194.73 L128.12,194.66 L125.35,194.48 L122.60,194.20 L119.88,193.83 L117.19,193.36 L114.54,192.79 L111.92,192.13 L109.34,191.38 L106.81,190.54 L104.32,189.61 L101.88,188.60 L99.50,187.50 L97.17,186.33 L94.90,185.08 L92.69,183.75 L90.54,182.35 L88.45,180.88 L86.43,179.35 L84.48,177.75 L82.60,176.09 L80.80,174.37 L79.06,172.60 L77.41,170.77 L75.83,168.90 L74.32,166.98 L72.90,165.02 L71.56,163.02 L70.30,160.98 L69.12,158.91 L68.02,156.81 L67.01,154.68 L66.08,152.53 L65.24,150.36 L64.48,148.17 L63.81,145.97 L63.22,143.76 L62.71,141.54 L62.29,139.32 L61.95,137.09 L61.69,134.87 L61.52,132.65 L61.43,130.44 L61.42,128.24 L61.49,126.05 L61.64,123.88 L61.87,121.73 L62.17,119.60 L62.56,117.50 L63.01,115.42 L63.54,113.37 L64.14,111.36 L64.81,109.38 L65.54,107.43 L66.34,105.53 L67.21,103.67 L68.14,101.85 L69.13,100.07 L70.18,98.34 L71.28,96.67 L72.44,95.04 L73.65,93.46 L74.91,91.94 L76.22,90.48 L77.57,89.07 L78.97,87.72 L80.41,86.43 L81.88,85.20 L83.39,84.03 L84.93,82.93 L86.50,81.88 L88.11,80.90 L89.73,79.99 L91.38,79.14 L93.05,78.36 L94.74,77.64 L96.44,76.98 L98.16,76.40 L99.89,75.88 L101.62,75.43 L103.36,75.04 L105.11,74.72 L106.85,74.46 L108.59,74.27 L110.33,74.14 L112.06,74.08 L113.79,74.08 L115.50,74.15 L117.20,74.27 L118.88,74.46 L120.55,74.71 L122.19,75.02 L123.82,75.38 L125.42,75.80 L127.00,76.28 L128.55,76.81 L130.07,77.40 L131.55,78.03 L133.01,78.72 L134.43,79.46 L135.82,80.24 L137.17,81.07 L138.48,81.94 L139.75,82.85 L140.97,83.81 L142.16,84.80 L143.30,85.83 L144.40,86.90 L145.45,88.00 L146.46,89.13 L147.41,90.28 L148.32,91.47 L149.18,92.68 L149.99,93.92 L150.75,95.18 L151.46,96.46 L152.12,97.75 L152.73,99.06 L153.28,100.39 L153.79,101.73 L154.24,103.07 L154.64,104.43 L154.99,105.79 L155.28,107.15 L155.53,108.52 L155.72,109.89 L155.86,111.25 L155.96,112.61 L156.00,113.97 L155.99,115.32 L155.93,116.66 L155.83,117.99 L155.67,119.31 L155.47,120.61 L155.22,121.90 L154.93,123.17 L154.60,124.43 L154.21,125.66 L153.79,126.87 L153.33,128.06 L152.82,129.22 L152.28,130.36 L151.70,131.47 L151.08,132.55 L150.42,133.60 L149.74,134.63 L149.01,135.62 L148.26,136.58 L147.48,137.50 L146.67,138.39 L145.83,139.25 L144.96,140.07 L144.07,140.85 L143.16,141.59 L142.23,142.30 L141.28,142.97 L140.30,143.60 L139.32,144.19 L138.31,144.74 L137.29,145.25 L136.26,145.72 L135.22,146.15 L134.18,146.54 L133.12,146.89 L132.06,147.20 L130.99,147.46 L129.92,147.69 L128.85,147.88 L127.77,148.02 L126.70,148.13 L125.64,148.19 L124.57,148.22 L123.52,148.21 L122.47,148.16 L121.43,148.07 L120.39,147.94 L119.37,147.78 L118.36,147.58 L117.37,147.35 L116.39,147.08 L115.43,146.78 L114.48,146.44 L113.55,146.07 L112.64,145.67 L111.75,145.24 L110.89,144.78 L110.04,144.29 L109.22,143.77 L108.42,143.23 L107.65,142.66 L106.90,142.07 L106.18,141.45 L105.49,140.81 L104.82,140.15 L104.18,139.47 L103.57,138.77 L102.99,138.05 L102.44,137.32 L101.92,136.57 L101.43,135.81 L100.97,135.03 L100.55,134.24 L100.15,133.44 L99.79,132.63 L99.45,131.82 L99.15,130.99 L98.89,130.16 L98.65,129.33 L98.44,128.49 L98.27,127.65 L98.13,126.81 L98.02,125.97 L97.94,125.14 L97.89,124.30 L97.88,123.47 L97.89,122.64 L97.94,121.82 L98.01,121.00 L98.11,120.19 L98.24,119.39 L98.40,118.61 L98.59,117.83 L98.81,117.06 L99.05,116.31 L99.31,115.57 L99.61,114.84 L99.92,114.13 L100.26,113.44 L100.63,112.76 L101.01,112.10 L101.42,111.46 L101.85,110.84 L102.30,110.23 L102.77,109.65 L103.25,109.09 L103.76,108.55 L104.28,108.03 L104.81,107.53 L105.37,107.06 L105.93,106.60 L106.51,106.18 L107.10,105.77 L107.70,105.39 L108.31,105.04 L108.93,104.71 L109.55,104.40 L110.19,104.12 L110.83,103.86 L111.47,103.63 L112.13,103.42 L112.78,103.24 L113.44,103.08 L114.09,102.95 L114.75,102.84 L115.41,102.76 L116.07,102.70 L116.72,102.67 L117.38,102.66 L118.02,102.67 L118.67,102.71 L119.31,102.77 L119.94,102.86 L120.56,102.96 L121.18,103.09 L121.79,103.24 L122.39,103.41 L122.98,103.60 L123.56,103.82 L124.12,104.05 L124.68,104.30 L125.22,104.57 L125.75,104.86 L126.27,105.16 L126.77,105.48 L127.25,105.82 L127.72,106.18 L128.18,106.55 L128.62,106.93 L129.04,107.33 L129.44,107.74 L129.83,108.16 L130.20,108.59 L130.55,109.03 L130.88,109.49 L131.20,109.95 L131.49,110.42 L131.77,110.90 L132.03,111.39 L132.26,111.88 L132.48,112.38 L132.68,112.88 L132.86,113.39 L133.02,113.90 L133.16,114.41 L133.28,114.93 L133.38,115.44 L133.46,115.96 L133.52,116.48 L133.56,116.99 L133.59,117.50 L133.59,118.02 L133.58,118.52 L133.55,119.03 L133.50,119.53 L133.43,120.02 L133.34,120.51 L133.24,120.99 L133.12,121.47 L132.98,121.94 L132.83,122.40 L132.66,122.85 L132.48,123.30 L132.28,123.73 L132.07,124.15 L131.84,124.57 L131.60,124.97 L131.34,125.36 L131.07,125.74 L130.80,126.11 L130.50,126.46 L130.20,126.80 L129.89,127.13 L129.57,127.45 L129.24,127.75 L128.89,128.04 L128.55,128.31 L128.19,128.57 L127.82,128.81 L127.45,129.04 L127.08,129.25 L126.70,129.45 L126.31,129.64 L125.92,129.81 L125.52,129.96 L125.12,130.10 L124.72,130.22 L124.32,130.33 L123.92,130.42 L123.51,130.50 L123.11,130.56 L122.70,130.61 L122.30,130.64 L121.90,130.65 L121.50,130.66 L121.10,130.64 L120.71,130.62 L120.32,130.57 L119.93,130.52 L119.55,130.45 L119.17,130.37 L118.79,130.27 L118.43,130.16 L118.07,130.04 L117.71,129.91 L117.37,129.76 L117.03,129.60 L116.70,129.43 L116.38,129.25 L116.06,129.06 L115.76,128.86 L115.46,128.65 L115.17,128.43 L114.90,128.20 L114.63,127.96 L114.37,127.72 L114.13,127.46 L113.89,127.20 L113.67,126.93 L113.46,126.66 L113.26,126.38 L113.07,126.09 L112.89,125.80 L112.72,125.51 L112.57,125.21 L112.42,124.90 L112.29,124.59 L112.18,124.28 L112.07,123.97 L111.97,123.66 L111.89,123.34 L111.82,123.03 L111.76,122.71 L111.72,122.39 L111.68,122.08 L111.66,121.76 L111.65,121.44 L111.65,121.13 L111.66,120.82 L111.68,120.51 L111.72,120.20 L111.76,119.90 L111.82,119.60 L111.88,119.31 L111.96,119.01 L112.05,118.73 L112.14,118.45 L112.25,118.17 L112.37,117.90 L112.49,117.63 L112.63,117.37 L112.77,117.12 L112.92,116.88 L113.08,116.64 L113.24,116.41 L113.42,116.18 L113.60,115.97 L113.78,115.76 L113.98,115.56 L114.18,115.37 L114.38,115.19 L114.59,115.01 L114.81,114.85 L115.03,114.69 L115.26,114.54 L115.49,114.41 L115.72,114.28 L115.95,114.16 L116.19,114.05 L116.43,113.95 L116.68,113.85 L116.92,113.77 L117.17,113.70 L117.41,113.64 L117.66,113.58 L117.91,113.54 L118.16,113.50 L118.41,113.48 L118.66,113.46 L118.90,113.45 L119.15,113.45 L119.39,113.46 L119.63,113.48 L119.87,113.51 L120.11,113.55 L120.35,113.59 L120.58,113.65 L120.81,113.71 L121.03,113.78 L121.25,113.85 L121.47,113.94 L121.68,114.03 L121.88,114.13 L122.09,114.23 L122.28,114.35 L122.47,114.47 L122.66,114.59 L122.84,114.72 L123.02,114.86 L123.18,115.00 L123.35,115.15 L123.50,115.30 L123.65,115.46 L123.79,115.62 L123.93,115.79 L124.06,115.96 L124.18,116.13 L124.29,116.31 L124.40,116.49 L124.50,116.67 L124.59,116.85 L124.68,117.04 L124.76,117.23 L124.83,117.42 L124.89,117.61 L124.95,117.81 L125.00,118.00 L125.04,118.20 L125.07,118.39 L125.10,118.59 L125.12,118.78 L125.13,118.97 L125.13,119.17 L125.13,119.36 L125.12,119.55 L125.11,119.74 L125.08,119.93 L125.05,120.11 L125.02,120.30 L124.97,120.48 L124.93,120.66 L124.87,120.83 L124.81,121.00 L124.74,121.17 L124.67,121.34 L124.59,121.50 L124.51,121.66 L124.42,121.81 L124.32,121.96 L124.23,122.11 L124.12,122.25 L124.01,122.38 L123.90,122.51 L123.79,122.64 L123.67,122.76 L123.54,122.88 L123.41,122.99 L123.28,123.09 L123.15,123.19 L123.01,123.29 L122.88,123.38 L122.73,123.46 L122.59,123.54 L122.45,123.61 L122.30,123.68 L122.15,123.74 L122.00,123.79 L121.85,123.84 L121.70,123.88 L121.55,123.92 L121.39,123.95 L121.24,123.98 L121.09,124.00 L120.93,124.01 L120.78,124.02 L120.63,124.02 L120.48,124.02 L120.33,124.01 L120.18,124.00 L120.04,123.98 L119.89,123.96 L119.75,123.93 L119.60,123.89 L119.47,123.86 L119.33,123.81 L119.19,123.76 L119.06,123.71 L118.93,123.65 L118.81,123.59 L118.68,123.52 L118.56,123.45 L118.45,123.38 L118.33,123.30 L118.22,123.22 L118.12,123.13 L118.01,123.05 L117.92,122.95 L117.82,122.86 L117.73,122.76 L117.65,122.66 L117.56,122.56 L117.49,122.45 L117.41,122.35 L117.34,122.24"/>
+                  <path id="profile-fill" class="profile-fill" d=""/>
+                  <g id="profile-marks"></g>
+                  <circle id="profile-head" class="profile-head" cx="200.31" cy="52.36" r="2.4"/>
+                  <circle id="profile-light" class="profile-light" cx="120" cy="120" r="3.6"/>
+                </svg>
+              </div>
+          <div>
+            <p class="profile-count" id="profile-count">0 de 7 días</p>
+            <p class="meta" id="profile-summary"></p>
+          </div>
+        </div>
+        <p id="profile-status" aria-live="polite"></p>
+        <fieldset class="option-group" id="purpose-options">
+          <legend>Tu propósito, en días</legend>
+            <button type="button" class="option-chip" data-purpose="1" aria-pressed="false" aria-label="1 día">1</button>
+            <button type="button" class="option-chip" data-purpose="7" aria-pressed="true" aria-label="7 días">7</button>
+            <button type="button" class="option-chip" data-purpose="14" aria-pressed="false" aria-label="14 días">14</button>
+            <button type="button" class="option-chip" data-purpose="21" aria-pressed="false" aria-label="21 días">21</button>
+            <button type="button" class="option-chip" data-purpose="40" aria-pressed="false" aria-label="40 días">40</button>
+        </fieldset>
+        <p class="note">No hace falta que sean seguidos: una pausa no borra lo recorrido.</p>
+      </div>
+      <p class="note" id="journey-storage"></p>
+      <div class="card list">
+        <a class="list-item" href="#nombre">Tu nombre<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a>
+        <a class="list-item" href="#progreso">Pasar mi progreso a otro teléfono<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a>
+        <a class="list-item" href="#suscripcion" data-feature="suscripcion" hidden>Suscripción<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a>
+        <a class="list-item" href="#regalos" data-feature="regalos" hidden>Regalos<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a>
+        <a class="list-item" href="#borrar">Borrar tus datos<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a>
+      </div>
+      <div class="card list">
+        <a class="list-item" href="#sobre">Acerca de la app<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a>
+      </div>
+    </section>
+
+    <section class="view" id="nombre" data-parent="perfil" aria-labelledby="nombre-title" hidden>
+      <a class="back" href="#perfil"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
+      <h1 id="nombre-title" tabindex="-1">Tu nombre</h1>
+      <div class="field">
+        <label for="profile-name">¿Cómo te llamas? (opcional)</label>
+        <input id="profile-name" type="text" autocomplete="given-name" maxlength="40" aria-describedby="name-note">
+      </div>
+      <p class="note" id="name-note">Se guarda en este dispositivo mientras escribes y aparece al saludarte en Hoy.</p>
+    </section>
+
+    <!-- Sin conexión: se ofrece solo si el navegador admite service workers. -->
+    <section class="view" id="sin-conexion" data-parent="guiadas" aria-labelledby="offline-title" hidden>
+      <a class="back" href="#guiadas"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
+      <h1 id="offline-title" tabindex="-1">Escuchar sin conexión</h1>
+      <div class="panel-actions" id="offline-panel">
+        <p id="offline-text">Descarga las meditaciones a este dispositivo para practicar sin internet.</p>
+                <div class="profile-actions">
+                  <button type="button" class="secondary-button" id="offline-download">Descargar meditaciones</button>
+                  <button type="button" class="secondary-button" id="offline-remove" hidden>Borrar descargas</button>
+                </div>
+                <p id="offline-status" class="offline-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="view" id="progreso" data-parent="perfil" aria-labelledby="progreso-title" hidden>
+      <a class="back" href="#perfil"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
+      <h1 id="progreso-title" tabindex="-1">Pasar mi progreso a otro teléfono</h1>
+      <div class="panel-actions backup-panel" id="backup-panel">
+                
+                <p>Copia tu progreso y envíatelo en un mensaje. En tu otro celular o computadora, pégalo en esta misma pantalla. Incluye tu nombre, si lo escribiste.</p>
+                <div class="profile-actions">
+                  <button type="button" class="secondary-button" id="backup-copy">Copiar tu progreso</button>
+                  <button type="button" class="secondary-button" id="backup-show" aria-expanded="false" aria-controls="backup-text">Pegar tu progreso</button>
+                </div>
+                <div class="backup-text" id="backup-text" hidden>
+                  <label for="backup-paste">Texto de tu progreso</label>
+                  <textarea id="backup-paste" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Pega aquí el texto que copiaste"></textarea>
+                  <button type="button" class="secondary-button" id="backup-read">Recuperar tu progreso</button>
+                </div>
+                <div id="backup-confirm" class="backup-confirm" role="group" aria-labelledby="backup-question" hidden>
+                  <p id="backup-question"></p>
+                  <div class="profile-actions">
+                    <button type="button" class="button" id="backup-replace">Reemplazar por la copia</button>
+                    <button type="button" class="secondary-button" id="backup-cancel">Dejar todo como está</button>
+                  </div>
+                </div>
+                <p id="backup-status" class="offline-status" role="status" aria-live="polite"></p>
+                <button type="button" class="secondary-button" id="backup-undo" hidden>Volver al progreso anterior</button>
+                <details class="backup-file">
+                  <summary>Prefiero usar un archivo</summary>
+                  <div class="profile-actions">
+                    <button type="button" class="secondary-button" id="backup-save">Guardar en un archivo</button>
+                    <button type="button" class="secondary-button" id="backup-open">Abrir un archivo</button>
+                    <input type="file" id="backup-file" accept=".txt,.json,text/plain,application/json" aria-label="Archivo con la copia de tu progreso" hidden>
+                  </div>
+                </details>
+              </div>
+    </section>
+
+    <section class="view" id="borrar" data-parent="perfil" aria-labelledby="borrar-title" hidden>
+      <a class="back" href="#perfil"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
+      <h1 id="borrar-title" tabindex="-1">Borrar tus datos</h1>
+      <p class="lead">Tu nombre, tu propósito y tu historial están solo en este dispositivo. Si los borras, no se pueden recuperar.</p>
+      <button type="button" class="secondary-button" id="erase-data">Borrar tus datos de este navegador</button>
+      <p id="erase-status" class="erase-status" role="status"></p>
+    </section>
+
+    <!-- Instalar: los pasos dependen del equipo (drawInstall, en js/app.js). -->
+    <section class="view" id="instalar" data-parent="sobre" aria-labelledby="instalar-title" hidden>
+      <a class="back" href="#sobre"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
+      <h1 id="instalar-title" tabindex="-1">Instalar la app</h1>
+      <p class="lead">Se abre con un toque desde tu pantalla de inicio, sin las barras del navegador.</p>
+      <p id="install-text"></p>
+      <button type="button" class="button" id="install-button" hidden>Instalar</button>
+      <div class="card card-body" id="install-progress" hidden>
+        <h2 class="label">Lleva tu progreso contigo</h2>
+        <p class="note">En iPhone, la app instalada empieza de cero. Antes de instalarla, copia tu progreso aquí. Después, ábrela y pégalo en «Tu perfil».</p>
+        <a class="secondary-button" href="#progreso">Copiar tu progreso</a>
+      </div>
+      <ol class="steps" id="install-steps" hidden>
+        <li>Toca el botón Compartir del navegador.</li>
+        <li>Elige «Agregar a inicio» y confirma.</li>
+      </ol>
+      <p class="note" id="install-why" hidden>Si pasan varios días sin que abras la página, el navegador del iPhone puede borrar tu progreso. Con la app instalada, ese riesgo es menor.</p>
+    </section>
+
+    <section class="view" id="sobre" data-parent="app" aria-labelledby="sobre-title" hidden>
+      <a class="back" href="#hoy"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
+      <h1 id="sobre-title" tabindex="-1">Acerca de la app</h1>
+      <div class="card card-body">
+        <h2 class="label">Quién te guía</h2>
+        <p class="note">Karunesh crea estas meditaciones y las guía con su voz.</p>
+      </div>
+      <div class="card list">
+        <a class="list-item" href="#instalar" id="install-link" hidden>Instalar la app<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a>
+        <button class="list-item" type="button" data-open-dialog="aviso-bienestar">Aviso de bienestar<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+        <button class="list-item" type="button" data-open-dialog="privacidad">Privacidad<svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></button>
+      </div>
+      <h2 class="about-title">Un universo de posibilidades. Un momento para ti.</h2>
+      <p class="lead">El cosmos nos inspira a hacer una pausa. La práctica comienza con algo cercano: tu cuerpo, tu respiración y este instante.</p>
+      <div class="pillar"><svg class="pillar-art" viewBox="0 0 80 56" aria-hidden="true"><path d="M4 21c9-12 18-12 27 0s18 12 27 0 13-9 18-4M4 32c9-12 18-12 27 0s18 12 27 0 13-9 18-4M4 43c9-12 18-12 27 0s18 12 27 0 13-9 18-4"/></svg><div><h3>Vuelve al momento presente</h3><p>Usa la respiración como punto de atención. Cuando aparezcan pensamientos, reconócelos y vuelve suavemente a este instante.</p></div></div>
+      <div class="pillar"><svg class="pillar-art" viewBox="0 0 80 56" aria-hidden="true"><circle cx="40" cy="23" r="12"/><path d="M11 43h58M22 49h36M6 37h68"/></svg><div><h3>Haz espacio para la calma</h3><p>Reserva un momento sin exigencias. Siente el apoyo de tu cuerpo y deja que cada exhalación marque una pequeña pausa.</p></div></div>
+      <div class="pillar"><svg class="pillar-art" viewBox="0 0 80 56" aria-hidden="true"><circle cx="40" cy="28" r="4"/><ellipse cx="40" cy="28" rx="32" ry="13" transform="rotate(-22 40 28)"/><ellipse cx="40" cy="28" rx="19" ry="25" transform="rotate(28 40 28)"/><circle cx="67" cy="14" r="2"/></svg><div><h3>Escucha tu universo interior</h3><p>Observa cómo te sientes, sin intentar cambiarlo todo. La imagen del universo invita a explorar con apertura y curiosidad.</p></div></div>
+      <p class="motto">ILUMINACIÓN INTERNA POR LA FLAMA UNIVERSAL</p>
+      <p class="note">Esta app acompaña tu práctica de meditación. No reemplaza la atención médica ni psicológica.</p>
+      <p class="note">Música: «Serenity in the Woods», de Liborio Conti (no-copyright-music.com), y «Meditation Music», de VelarioMusic (Pixabay).</p>
+      <p class="note" id="image-credits" hidden></p>
+    </section>
+
+    <!-- Solo las opciones confirmadas. Precios, acceso y renovación por definir. -->
+    <section class="view subscriptions" id="suscripcion" aria-labelledby="subscription-title" data-feature="suscripcion" hidden>
+        <div class="container">
+          <p class="eyebrow muted">Suscripción</p>
+          <h1 id="subscription-title" tabindex="-1">Tu viaje, tu elección.</h1>
+          <div class="plan-grid">
+            <article class="plan-card"><span class="plan-label">7 días</span><h2>Free</h2><p>Una opción gratuita por 7 días para comenzar tu viaje.</p><button class="secondary-button" data-option="free">Explorar Free · 7 días</button></article>
+            <article class="plan-card premium"><span class="plan-label">Suscripción Premium</span><h2>Premium</h2><p>Un espacio para sostener tu práctica y seguir explorando tu universo interior.</p><button class="button" data-option="premium">Explorar Premium</button></article>
+          </div>
+          <p class="demo-note">Demo: las suscripciones todavía no se activan. Las condiciones al finalizar los 7 días están pendientes de definir.</p>
+        </div>
+      </section>
+    <section class="view gifts" id="regalos" aria-labelledby="gifts-title" data-feature="regalos" hidden>
+        <div class="container">
+          <p class="eyebrow muted">Regalos</p>
+          <h1 id="gifts-title" tabindex="-1">Comparte un momento de calma.</h1>
+          <div class="gift-grid">
+            <article class="gift-card" id="comprar-regalo"><h2>Compra un Regalo</h2><p>Un espacio para regalar meditación a alguien especial.</p><button class="secondary-button" data-option="comprar">Ver regalos</button></article>
+            <article class="gift-card" id="canjear-regalo"><h2>Canjea un Regalo</h2><p>Si recibiste un regalo, este será tu lugar para canjearlo.</p><button class="secondary-button" data-option="canjear">Ver canje</button></article>
+          </div>
+          <p class="demo-note">La compra y el canje de regalos estarán disponibles cuando se definan sus condiciones.</p>
+        </div>
+      </section>
+  </main>
+
+  <!-- Reproductor: ocupa toda la pantalla en el celular, sin la barra. -->
+  <dialog id="practice-dialog" aria-labelledby="dialog-title">
+    <div class="cover player-cover" id="player-cover" hidden><img class="cover-still" alt="" width="1280" height="720"><canvas class="cover-canvas" aria-hidden="true" hidden></canvas><small class="cover-credit" hidden></small><button type="button" class="cover-pause" hidden><span></span></button></div>
+    <div class="dialog-top"><button type="button" class="close back"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg><span id="close-label">Volver</span></button></div>
+    <div class="player-body">
+      <p id="session-label" class="session-label"></p>
+      <h2 id="dialog-title"></h2>
+      <div class="breathing-orbit"><canvas id="practice-stars" class="practice-stars" aria-hidden="true"></canvas><button class="star-control umbral-control" id="star-control" aria-label="Comenzar práctica" aria-pressed="false"><div class="umbral-art umbral-mini" aria-hidden="true">
+              <svg class="spiral-svg" viewBox="40.4 25.5 196 196" fill="none" focusable="false" aria-hidden="true">
+                <defs><radialGradient id="spiral-gold-practice" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#E1B354" stop-opacity=".8"/><stop offset="45%" stop-color="#E1B354" stop-opacity=".55"/><stop offset="100%" stop-color="#E1B354" stop-opacity=".2"/></radialGradient></defs>
+                <path class="spiral-depth" d="M200.31,52.36 L202.26,55.71 L204.09,59.12 L205.77,62.57 L207.32,66.05 L208.73,69.58 L210.01,73.13 L211.15,76.71 L212.15,80.30 L213.01,83.91 L213.74,87.53 L214.33,91.15 L214.78,94.77 L215.10,98.38 L215.28,101.98 L215.34,105.57 L215.26,109.13 L215.05,112.67 L214.72,116.18 L214.26,119.66 L213.67,123.10 L212.97,126.49 L212.14,129.84 L211.20,133.13 L210.14,136.37 L208.98,139.55 L207.70,142.67 L206.32,145.72 L204.83,148.70 L203.25,151.61 L201.57,154.45 L199.80,157.20 L197.94,159.87 L195.99,162.46 L193.97,164.96 L191.86,167.37 L189.68,169.69 L187.43,171.91 L185.11,174.04 L182.73,176.07 L180.29,178.00 L177.79,179.83 L175.24,181.56 L172.65,183.18 L170.02,184.70 L167.34,186.11 L164.63,187.42 L161.89,188.62 L159.13,189.71 L156.34,190.69 L153.54,191.57 L150.72,192.34 L147.89,193.00 L145.05,193.55 L142.21,194.00 L139.37,194.34 L136.54,194.57 L133.72,194.71 L130.91,194.73 L128.12,194.66 L125.35,194.48 L122.60,194.20 L119.88,193.83 L117.19,193.36 L114.54,192.79 L111.92,192.13 L109.34,191.38 L106.81,190.54 L104.32,189.61 L101.88,188.60 L99.50,187.50 L97.17,186.33 L94.90,185.08 L92.69,183.75 L90.54,182.35 L88.45,180.88 L86.43,179.35 L84.48,177.75 L82.60,176.09 L80.80,174.37 L79.06,172.60 L77.41,170.77 L75.83,168.90 L74.32,166.98 L72.90,165.02 L71.56,163.02 L70.30,160.98 L69.12,158.91 L68.02,156.81 L67.01,154.68 L66.08,152.53 L65.24,150.36 L64.48,148.17 L63.81,145.97 L63.22,143.76 L62.71,141.54 L62.29,139.32 L61.95,137.09 L61.69,134.87 L61.52,132.65 L61.43,130.44 L61.42,128.24 L61.49,126.05 L61.64,123.88 L61.87,121.73 L62.17,119.60 L62.56,117.50 L63.01,115.42 L63.54,113.37 L64.14,111.36 L64.81,109.38 L65.54,107.43 L66.34,105.53 L67.21,103.67 L68.14,101.85 L69.13,100.07 L70.18,98.34 L71.28,96.67 L72.44,95.04 L73.65,93.46 L74.91,91.94 L76.22,90.48 L77.57,89.07 L78.97,87.72 L80.41,86.43 L81.88,85.20 L83.39,84.03 L84.93,82.93 L86.50,81.88 L88.11,80.90 L89.73,79.99 L91.38,79.14 L93.05,78.36 L94.74,77.64 L96.44,76.98 L98.16,76.40 L99.89,75.88 L101.62,75.43 L103.36,75.04 L105.11,74.72 L106.85,74.46 L108.59,74.27 L110.33,74.14 L112.06,74.08 L113.79,74.08 L115.50,74.15 L117.20,74.27 L118.88,74.46 L120.55,74.71 L122.19,75.02 L123.82,75.38 L125.42,75.80 L127.00,76.28 L128.55,76.81 L130.07,77.40 L131.55,78.03 L133.01,78.72 L134.43,79.46 L135.82,80.24 L137.17,81.07 L138.48,81.94 L139.75,82.85 L140.97,83.81 L142.16,84.80 L143.30,85.83 L144.40,86.90 L145.45,88.00 L146.46,89.13 L147.41,90.28 L148.32,91.47 L149.18,92.68 L149.99,93.92 L150.75,95.18 L151.46,96.46 L152.12,97.75 L152.73,99.06 L153.28,100.39 L153.79,101.73 L154.24,103.07 L154.64,104.43 L154.99,105.79 L155.28,107.15 L155.53,108.52 L155.72,109.89 L155.86,111.25 L155.96,112.61 L156.00,113.97 L155.99,115.32 L155.93,116.66 L155.83,117.99 L155.67,119.31 L155.47,120.61 L155.22,121.90 L154.93,123.17 L154.60,124.43 L154.21,125.66 L153.79,126.87 L153.33,128.06 L152.82,129.22 L152.28,130.36 L151.70,131.47 L151.08,132.55 L150.42,133.60 L149.74,134.63 L149.01,135.62 L148.26,136.58 L147.48,137.50 L146.67,138.39 L145.83,139.25 L144.96,140.07 L144.07,140.85 L143.16,141.59 L142.23,142.30 L141.28,142.97 L140.30,143.60 L139.32,144.19 L138.31,144.74 L137.29,145.25 L136.26,145.72 L135.22,146.15 L134.18,146.54 L133.12,146.89 L132.06,147.20 L130.99,147.46 L129.92,147.69 L128.85,147.88 L127.77,148.02 L126.70,148.13 L125.64,148.19 L124.57,148.22 L123.52,148.21 L122.47,148.16 L121.43,148.07 L120.39,147.94 L119.37,147.78 L118.36,147.58 L117.37,147.35 L116.39,147.08 L115.43,146.78 L114.48,146.44 L113.55,146.07 L112.64,145.67 L111.75,145.24 L110.89,144.78 L110.04,144.29 L109.22,143.77 L108.42,143.23 L107.65,142.66 L106.90,142.07 L106.18,141.45 L105.49,140.81 L104.82,140.15 L104.18,139.47 L103.57,138.77 L102.99,138.05 L102.44,137.32 L101.92,136.57 L101.43,135.81 L100.97,135.03 L100.55,134.24 L100.15,133.44 L99.79,132.63 L99.45,131.82 L99.15,130.99 L98.89,130.16 L98.65,129.33 L98.44,128.49 L98.27,127.65 L98.13,126.81 L98.02,125.97 L97.94,125.14 L97.89,124.30 L97.88,123.47 L97.89,122.64 L97.94,121.82 L98.01,121.00 L98.11,120.19 L98.24,119.39 L98.40,118.61 L98.59,117.83 L98.81,117.06 L99.05,116.31 L99.31,115.57 L99.61,114.84 L99.92,114.13 L100.26,113.44 L100.63,112.76 L101.01,112.10 L101.42,111.46 L101.85,110.84 L102.30,110.23 L102.77,109.65 L103.25,109.09 L103.76,108.55 L104.28,108.03 L104.81,107.53 L105.37,107.06 L105.93,106.60 L106.51,106.18 L107.10,105.77 L107.70,105.39 L108.31,105.04 L108.93,104.71 L109.55,104.40 L110.19,104.12 L110.83,103.86 L111.47,103.63 L112.13,103.42 L112.78,103.24 L113.44,103.08 L114.09,102.95 L114.75,102.84 L115.41,102.76 L116.07,102.70 L116.72,102.67 L117.38,102.66 L118.02,102.67 L118.67,102.71 L119.31,102.77 L119.94,102.86 L120.56,102.96 L121.18,103.09 L121.79,103.24 L122.39,103.41 L122.98,103.60 L123.56,103.82 L124.12,104.05 L124.68,104.30 L125.22,104.57 L125.75,104.86 L126.27,105.16 L126.77,105.48 L127.25,105.82 L127.72,106.18 L128.18,106.55 L128.62,106.93 L129.04,107.33 L129.44,107.74 L129.83,108.16 L130.20,108.59 L130.55,109.03 L130.88,109.49 L131.20,109.95 L131.49,110.42 L131.77,110.90 L132.03,111.39 L132.26,111.88 L132.48,112.38 L132.68,112.88 L132.86,113.39 L133.02,113.90 L133.16,114.41 L133.28,114.93 L133.38,115.44 L133.46,115.96 L133.52,116.48 L133.56,116.99 L133.59,117.50 L133.59,118.02 L133.58,118.52 L133.55,119.03 L133.50,119.53 L133.43,120.02 L133.34,120.51 L133.24,120.99 L133.12,121.47 L132.98,121.94 L132.83,122.40 L132.66,122.85 L132.48,123.30 L132.28,123.73 L132.07,124.15 L131.84,124.57 L131.60,124.97 L131.34,125.36 L131.07,125.74 L130.80,126.11 L130.50,126.46 L130.20,126.80 L129.89,127.13 L129.57,127.45 L129.24,127.75 L128.89,128.04 L128.55,128.31 L128.19,128.57 L127.82,128.81 L127.45,129.04 L127.08,129.25 L126.70,129.45 L126.31,129.64 L125.92,129.81 L125.52,129.96 L125.12,130.10 L124.72,130.22 L124.32,130.33 L123.92,130.42 L123.51,130.50 L123.11,130.56 L122.70,130.61 L122.30,130.64 L121.90,130.65 L121.50,130.66 L121.10,130.64 L120.71,130.62 L120.32,130.57 L119.93,130.52 L119.55,130.45 L119.17,130.37 L118.79,130.27 L118.43,130.16 L118.07,130.04 L117.71,129.91 L117.37,129.76 L117.03,129.60 L116.70,129.43 L116.38,129.25 L116.06,129.06 L115.76,128.86 L115.46,128.65 L115.17,128.43 L114.90,128.20 L114.63,127.96 L114.37,127.72 L114.13,127.46 L113.89,127.20 L113.67,126.93 L113.46,126.66 L113.26,126.38 L113.07,126.09 L112.89,125.80 L112.72,125.51 L112.57,125.21 L112.42,124.90 L112.29,124.59 L112.18,124.28 L112.07,123.97 L111.97,123.66 L111.89,123.34 L111.82,123.03 L111.76,122.71 L111.72,122.39 L111.68,122.08 L111.66,121.76 L111.65,121.44 L111.65,121.13 L111.66,120.82 L111.68,120.51 L111.72,120.20 L111.76,119.90 L111.82,119.60 L111.88,119.31 L111.96,119.01 L112.05,118.73 L112.14,118.45 L112.25,118.17 L112.37,117.90 L112.49,117.63 L112.63,117.37 L112.77,117.12 L112.92,116.88 L113.08,116.64 L113.24,116.41 L113.42,116.18 L113.60,115.97 L113.78,115.76 L113.98,115.56 L114.18,115.37 L114.38,115.19 L114.59,115.01 L114.81,114.85 L115.03,114.69 L115.26,114.54 L115.49,114.41 L115.72,114.28 L115.95,114.16 L116.19,114.05 L116.43,113.95 L116.68,113.85 L116.92,113.77 L117.17,113.70 L117.41,113.64 L117.66,113.58 L117.91,113.54 L118.16,113.50 L118.41,113.48 L118.66,113.46 L118.90,113.45 L119.15,113.45 L119.39,113.46 L119.63,113.48 L119.87,113.51 L120.11,113.55 L120.35,113.59 L120.58,113.65 L120.81,113.71 L121.03,113.78 L121.25,113.85 L121.47,113.94 L121.68,114.03 L121.88,114.13 L122.09,114.23 L122.28,114.35 L122.47,114.47 L122.66,114.59 L122.84,114.72 L123.02,114.86 L123.18,115.00 L123.35,115.15 L123.50,115.30 L123.65,115.46 L123.79,115.62 L123.93,115.79 L124.06,115.96 L124.18,116.13 L124.29,116.31 L124.40,116.49 L124.50,116.67 L124.59,116.85 L124.68,117.04 L124.76,117.23 L124.83,117.42 L124.89,117.61 L124.95,117.81 L125.00,118.00 L125.04,118.20 L125.07,118.39 L125.10,118.59 L125.12,118.78 L125.13,118.97 L125.13,119.17 L125.13,119.36 L125.12,119.55 L125.11,119.74 L125.08,119.93 L125.05,120.11 L125.02,120.30 L124.97,120.48 L124.93,120.66 L124.87,120.83 L124.81,121.00 L124.74,121.17 L124.67,121.34 L124.59,121.50 L124.51,121.66 L124.42,121.81 L124.32,121.96 L124.23,122.11 L124.12,122.25 L124.01,122.38 L123.90,122.51 L123.79,122.64 L123.67,122.76 L123.54,122.88 L123.41,122.99 L123.28,123.09 L123.15,123.19 L123.01,123.29 L122.88,123.38 L122.73,123.46 L122.59,123.54 L122.45,123.61 L122.30,123.68 L122.15,123.74 L122.00,123.79 L121.85,123.84 L121.70,123.88 L121.55,123.92 L121.39,123.95 L121.24,123.98 L121.09,124.00 L120.93,124.01 L120.78,124.02 L120.63,124.02 L120.48,124.02 L120.33,124.01 L120.18,124.00 L120.04,123.98 L119.89,123.96 L119.75,123.93 L119.60,123.89 L119.47,123.86 L119.33,123.81 L119.19,123.76 L119.06,123.71 L118.93,123.65 L118.81,123.59 L118.68,123.52 L118.56,123.45 L118.45,123.38 L118.33,123.30 L118.22,123.22 L118.12,123.13 L118.01,123.05 L117.92,122.95 L117.82,122.86 L117.73,122.76 L117.65,122.66 L117.56,122.56 L117.49,122.45 L117.41,122.35 L117.34,122.24" stroke="url(#spiral-gold-practice)"/>
+                <path class="spiral-track" d="M200.31,52.36 L202.26,55.71 L204.09,59.12 L205.77,62.57 L207.32,66.05 L208.73,69.58 L210.01,73.13 L211.15,76.71 L212.15,80.30 L213.01,83.91 L213.74,87.53 L214.33,91.15 L214.78,94.77 L215.10,98.38 L215.28,101.98 L215.34,105.57 L215.26,109.13 L215.05,112.67 L214.72,116.18 L214.26,119.66 L213.67,123.10 L212.97,126.49 L212.14,129.84 L211.20,133.13 L210.14,136.37 L208.98,139.55 L207.70,142.67 L206.32,145.72 L204.83,148.70 L203.25,151.61 L201.57,154.45 L199.80,157.20 L197.94,159.87 L195.99,162.46 L193.97,164.96 L191.86,167.37 L189.68,169.69 L187.43,171.91 L185.11,174.04 L182.73,176.07 L180.29,178.00 L177.79,179.83 L175.24,181.56 L172.65,183.18 L170.02,184.70 L167.34,186.11 L164.63,187.42 L161.89,188.62 L159.13,189.71 L156.34,190.69 L153.54,191.57 L150.72,192.34 L147.89,193.00 L145.05,193.55 L142.21,194.00 L139.37,194.34 L136.54,194.57 L133.72,194.71 L130.91,194.73 L128.12,194.66 L125.35,194.48 L122.60,194.20 L119.88,193.83 L117.19,193.36 L114.54,192.79 L111.92,192.13 L109.34,191.38 L106.81,190.54 L104.32,189.61 L101.88,188.60 L99.50,187.50 L97.17,186.33 L94.90,185.08 L92.69,183.75 L90.54,182.35 L88.45,180.88 L86.43,179.35 L84.48,177.75 L82.60,176.09 L80.80,174.37 L79.06,172.60 L77.41,170.77 L75.83,168.90 L74.32,166.98 L72.90,165.02 L71.56,163.02 L70.30,160.98 L69.12,158.91 L68.02,156.81 L67.01,154.68 L66.08,152.53 L65.24,150.36 L64.48,148.17 L63.81,145.97 L63.22,143.76 L62.71,141.54 L62.29,139.32 L61.95,137.09 L61.69,134.87 L61.52,132.65 L61.43,130.44 L61.42,128.24 L61.49,126.05 L61.64,123.88 L61.87,121.73 L62.17,119.60 L62.56,117.50 L63.01,115.42 L63.54,113.37 L64.14,111.36 L64.81,109.38 L65.54,107.43 L66.34,105.53 L67.21,103.67 L68.14,101.85 L69.13,100.07 L70.18,98.34 L71.28,96.67 L72.44,95.04 L73.65,93.46 L74.91,91.94 L76.22,90.48 L77.57,89.07 L78.97,87.72 L80.41,86.43 L81.88,85.20 L83.39,84.03 L84.93,82.93 L86.50,81.88 L88.11,80.90 L89.73,79.99 L91.38,79.14 L93.05,78.36 L94.74,77.64 L96.44,76.98 L98.16,76.40 L99.89,75.88 L101.62,75.43 L103.36,75.04 L105.11,74.72 L106.85,74.46 L108.59,74.27 L110.33,74.14 L112.06,74.08 L113.79,74.08 L115.50,74.15 L117.20,74.27 L118.88,74.46 L120.55,74.71 L122.19,75.02 L123.82,75.38 L125.42,75.80 L127.00,76.28 L128.55,76.81 L130.07,77.40 L131.55,78.03 L133.01,78.72 L134.43,79.46 L135.82,80.24 L137.17,81.07 L138.48,81.94 L139.75,82.85 L140.97,83.81 L142.16,84.80 L143.30,85.83 L144.40,86.90 L145.45,88.00 L146.46,89.13 L147.41,90.28 L148.32,91.47 L149.18,92.68 L149.99,93.92 L150.75,95.18 L151.46,96.46 L152.12,97.75 L152.73,99.06 L153.28,100.39 L153.79,101.73 L154.24,103.07 L154.64,104.43 L154.99,105.79 L155.28,107.15 L155.53,108.52 L155.72,109.89 L155.86,111.25 L155.96,112.61 L156.00,113.97 L155.99,115.32 L155.93,116.66 L155.83,117.99 L155.67,119.31 L155.47,120.61 L155.22,121.90 L154.93,123.17 L154.60,124.43 L154.21,125.66 L153.79,126.87 L153.33,128.06 L152.82,129.22 L152.28,130.36 L151.70,131.47 L151.08,132.55 L150.42,133.60 L149.74,134.63 L149.01,135.62 L148.26,136.58 L147.48,137.50 L146.67,138.39 L145.83,139.25 L144.96,140.07 L144.07,140.85 L143.16,141.59 L142.23,142.30 L141.28,142.97 L140.30,143.60 L139.32,144.19 L138.31,144.74 L137.29,145.25 L136.26,145.72 L135.22,146.15 L134.18,146.54 L133.12,146.89 L132.06,147.20 L130.99,147.46 L129.92,147.69 L128.85,147.88 L127.77,148.02 L126.70,148.13 L125.64,148.19 L124.57,148.22 L123.52,148.21 L122.47,148.16 L121.43,148.07 L120.39,147.94 L119.37,147.78 L118.36,147.58 L117.37,147.35 L116.39,147.08 L115.43,146.78 L114.48,146.44 L113.55,146.07 L112.64,145.67 L111.75,145.24 L110.89,144.78 L110.04,144.29 L109.22,143.77 L108.42,143.23 L107.65,142.66 L106.90,142.07 L106.18,141.45 L105.49,140.81 L104.82,140.15 L104.18,139.47 L103.57,138.77 L102.99,138.05 L102.44,137.32 L101.92,136.57 L101.43,135.81 L100.97,135.03 L100.55,134.24 L100.15,133.44 L99.79,132.63 L99.45,131.82 L99.15,130.99 L98.89,130.16 L98.65,129.33 L98.44,128.49 L98.27,127.65 L98.13,126.81 L98.02,125.97 L97.94,125.14 L97.89,124.30 L97.88,123.47 L97.89,122.64 L97.94,121.82 L98.01,121.00 L98.11,120.19 L98.24,119.39 L98.40,118.61 L98.59,117.83 L98.81,117.06 L99.05,116.31 L99.31,115.57 L99.61,114.84 L99.92,114.13 L100.26,113.44 L100.63,112.76 L101.01,112.10 L101.42,111.46 L101.85,110.84 L102.30,110.23 L102.77,109.65 L103.25,109.09 L103.76,108.55 L104.28,108.03 L104.81,107.53 L105.37,107.06 L105.93,106.60 L106.51,106.18 L107.10,105.77 L107.70,105.39 L108.31,105.04 L108.93,104.71 L109.55,104.40 L110.19,104.12 L110.83,103.86 L111.47,103.63 L112.13,103.42 L112.78,103.24 L113.44,103.08 L114.09,102.95 L114.75,102.84 L115.41,102.76 L116.07,102.70 L116.72,102.67 L117.38,102.66 L118.02,102.67 L118.67,102.71 L119.31,102.77 L119.94,102.86 L120.56,102.96 L121.18,103.09 L121.79,103.24 L122.39,103.41 L122.98,103.60 L123.56,103.82 L124.12,104.05 L124.68,104.30 L125.22,104.57 L125.75,104.86 L126.27,105.16 L126.77,105.48 L127.25,105.82 L127.72,106.18 L128.18,106.55 L128.62,106.93 L129.04,107.33 L129.44,107.74 L129.83,108.16 L130.20,108.59 L130.55,109.03 L130.88,109.49 L131.20,109.95 L131.49,110.42 L131.77,110.90 L132.03,111.39 L132.26,111.88 L132.48,112.38 L132.68,112.88 L132.86,113.39 L133.02,113.90 L133.16,114.41 L133.28,114.93 L133.38,115.44 L133.46,115.96 L133.52,116.48 L133.56,116.99 L133.59,117.50 L133.59,118.02 L133.58,118.52 L133.55,119.03 L133.50,119.53 L133.43,120.02 L133.34,120.51 L133.24,120.99 L133.12,121.47 L132.98,121.94 L132.83,122.40 L132.66,122.85 L132.48,123.30 L132.28,123.73 L132.07,124.15 L131.84,124.57 L131.60,124.97 L131.34,125.36 L131.07,125.74 L130.80,126.11 L130.50,126.46 L130.20,126.80 L129.89,127.13 L129.57,127.45 L129.24,127.75 L128.89,128.04 L128.55,128.31 L128.19,128.57 L127.82,128.81 L127.45,129.04 L127.08,129.25 L126.70,129.45 L126.31,129.64 L125.92,129.81 L125.52,129.96 L125.12,130.10 L124.72,130.22 L124.32,130.33 L123.92,130.42 L123.51,130.50 L123.11,130.56 L122.70,130.61 L122.30,130.64 L121.90,130.65 L121.50,130.66 L121.10,130.64 L120.71,130.62 L120.32,130.57 L119.93,130.52 L119.55,130.45 L119.17,130.37 L118.79,130.27 L118.43,130.16 L118.07,130.04 L117.71,129.91 L117.37,129.76 L117.03,129.60 L116.70,129.43 L116.38,129.25 L116.06,129.06 L115.76,128.86 L115.46,128.65 L115.17,128.43 L114.90,128.20 L114.63,127.96 L114.37,127.72 L114.13,127.46 L113.89,127.20 L113.67,126.93 L113.46,126.66 L113.26,126.38 L113.07,126.09 L112.89,125.80 L112.72,125.51 L112.57,125.21 L112.42,124.90 L112.29,124.59 L112.18,124.28 L112.07,123.97 L111.97,123.66 L111.89,123.34 L111.82,123.03 L111.76,122.71 L111.72,122.39 L111.68,122.08 L111.66,121.76 L111.65,121.44 L111.65,121.13 L111.66,120.82 L111.68,120.51 L111.72,120.20 L111.76,119.90 L111.82,119.60 L111.88,119.31 L111.96,119.01 L112.05,118.73 L112.14,118.45 L112.25,118.17 L112.37,117.90 L112.49,117.63 L112.63,117.37 L112.77,117.12 L112.92,116.88 L113.08,116.64 L113.24,116.41 L113.42,116.18 L113.60,115.97 L113.78,115.76 L113.98,115.56 L114.18,115.37 L114.38,115.19 L114.59,115.01 L114.81,114.85 L115.03,114.69 L115.26,114.54 L115.49,114.41 L115.72,114.28 L115.95,114.16 L116.19,114.05 L116.43,113.95 L116.68,113.85 L116.92,113.77 L117.17,113.70 L117.41,113.64 L117.66,113.58 L117.91,113.54 L118.16,113.50 L118.41,113.48 L118.66,113.46 L118.90,113.45 L119.15,113.45 L119.39,113.46 L119.63,113.48 L119.87,113.51 L120.11,113.55 L120.35,113.59 L120.58,113.65 L120.81,113.71 L121.03,113.78 L121.25,113.85 L121.47,113.94 L121.68,114.03 L121.88,114.13 L122.09,114.23 L122.28,114.35 L122.47,114.47 L122.66,114.59 L122.84,114.72 L123.02,114.86 L123.18,115.00 L123.35,115.15 L123.50,115.30 L123.65,115.46 L123.79,115.62 L123.93,115.79 L124.06,115.96 L124.18,116.13 L124.29,116.31 L124.40,116.49 L124.50,116.67 L124.59,116.85 L124.68,117.04 L124.76,117.23 L124.83,117.42 L124.89,117.61 L124.95,117.81 L125.00,118.00 L125.04,118.20 L125.07,118.39 L125.10,118.59 L125.12,118.78 L125.13,118.97 L125.13,119.17 L125.13,119.36 L125.12,119.55 L125.11,119.74 L125.08,119.93 L125.05,120.11 L125.02,120.30 L124.97,120.48 L124.93,120.66 L124.87,120.83 L124.81,121.00 L124.74,121.17 L124.67,121.34 L124.59,121.50 L124.51,121.66 L124.42,121.81 L124.32,121.96 L124.23,122.11 L124.12,122.25 L124.01,122.38 L123.90,122.51 L123.79,122.64 L123.67,122.76 L123.54,122.88 L123.41,122.99 L123.28,123.09 L123.15,123.19 L123.01,123.29 L122.88,123.38 L122.73,123.46 L122.59,123.54 L122.45,123.61 L122.30,123.68 L122.15,123.74 L122.00,123.79 L121.85,123.84 L121.70,123.88 L121.55,123.92 L121.39,123.95 L121.24,123.98 L121.09,124.00 L120.93,124.01 L120.78,124.02 L120.63,124.02 L120.48,124.02 L120.33,124.01 L120.18,124.00 L120.04,123.98 L119.89,123.96 L119.75,123.93 L119.60,123.89 L119.47,123.86 L119.33,123.81 L119.19,123.76 L119.06,123.71 L118.93,123.65 L118.81,123.59 L118.68,123.52 L118.56,123.45 L118.45,123.38 L118.33,123.30 L118.22,123.22 L118.12,123.13 L118.01,123.05 L117.92,122.95 L117.82,122.86 L117.73,122.76 L117.65,122.66 L117.56,122.56 L117.49,122.45 L117.41,122.35 L117.34,122.24" stroke="url(#spiral-gold-practice)"/>
+                <path id="practice-glow" class="practice-glow" d=""/><path id="practice-fill" class="practice-fill" d=""/><circle id="practice-head" class="practice-head" r="5"/>
+              </svg>
+              <span class="umbral-light"></span>
+            </div></button></div>
+      <p id="phase"></p>
+      <div class="timer" role="timer" aria-label="Tiempo restante" aria-live="off">01:00</div>
+      <p id="practice-status" class="practice-note" role="status"></p>
+      <p id="practice-journey-note" class="practice-journey-note" hidden></p>
+    </div>
+    <div class="dialog-actions"><button type="button" id="finish-practice" class="button" hidden>Volver a Hoy</button><button type="button" id="start-practice" class="button">Comenzar</button><button type="button" id="reset-practice" class="secondary-button" hidden>Empezar de nuevo</button></div>
+    <div id="player-text"></div>
+    <p class="player-notice" id="player-notice">No reemplaza la atención médica ni psicológica. <button type="button" class="text-button" data-open-dialog="aviso-bienestar">Leer el aviso de bienestar</button></p>
+    <div id="exit-confirm" class="exit-confirm" role="alertdialog" aria-labelledby="exit-title" aria-describedby="exit-desc" hidden>
+      <h3 id="exit-title">¿Salir de la meditación?</h3>
+      <p id="exit-desc">La sesión se suma a tu propósito solo si llega al final. Si sales ahora, puedes retomarla donde la dejaste.</p>
+      <div class="dialog-actions"><button type="button" class="button" id="exit-stay">Seguir meditando</button><button type="button" class="secondary-button" id="exit-leave">Salir</button></div>
+    </div>
+    <audio id="session-audio" preload="none"></audio>
+  </dialog>
+  <!-- «Respira con la luz»: js/breath.js. -->
+  <dialog id="breath-dialog" aria-label="Respira con la luz" tabindex="-1">
+    <div class="breath-session"><canvas id="breath-canvas" aria-hidden="true"></canvas>
+      <div class="breath-top">
+        <button type="button" id="breath-exit"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</button>
+        <p><span id="breath-title">Respira con la luz</span><span id="breath-subtitle">Cho Ku Rei</span></p>
+        <button type="button" id="breath-sound" aria-expanded="false" aria-controls="breath-sounds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg><span>Sonido</span></button>
+        <div id="breath-sounds" role="group" aria-label="Sonido" hidden></div>
+      </div>
+      <div id="breath-stage"></div>
+      <div class="breath-bottom">
+        <div id="breath-guide"><p id="breath-phrase" role="status"></p><p id="breath-hint"></p></div>
+        <button type="button" id="breath-pause">Pausar</button>
+        <div id="breath-final" hidden>
+          <p class="eyebrow" id="breath-result"></p>
+          <h2 id="breath-final-title" tabindex="-1"></h2>
+          <p id="breath-question">¿Dónde sentiste más el aire?</p>
+          <div class="breath-answers" id="breath-answers" role="group" aria-labelledby="breath-question"><button type="button" class="option-chip" data-felt="1">Nariz</button><button type="button" class="option-chip" data-felt="1">Pecho</button><button type="button" class="option-chip" data-felt="1">Vientre</button><button type="button" class="option-chip" data-felt="">No lo sé</button></div>
+          <p id="breath-answer" tabindex="-1" hidden></p>
+          <div class="breath-end"><button type="button" class="secondary-button" id="breath-home">Volver a Hoy</button><button type="button" class="button" id="breath-more">2 minutos más</button></div>
+        </div>
+      </div>
+    </div>
+    <audio id="breath-audio" preload="none"></audio>
+  </dialog>
+  <dialog id="option-dialog" aria-labelledby="option-title" aria-describedby="option-description">
+    <div class="dialog-top"><span class="eyebrow">Información</span><button class="close" aria-label="Cerrar información" autofocus>×</button></div>
+    <h2 id="option-title"></h2>
+    <p id="option-description"></p>
+    <button class="secondary-button" id="option-close">Entendido</button>
+  </dialog>
+
+  <!-- Aviso de bienestar: la app acompaña la práctica; no es un servicio de salud. -->
+  <dialog id="aviso-bienestar" class="meaning-dialog legal-dialog" aria-labelledby="wellbeing-title">
+    <div class="dialog-top"><span class="eyebrow">Aviso de bienestar</span><button class="close" aria-label="Cerrar aviso de bienestar" autofocus>×</button></div>
+    <h2 id="wellbeing-title">Un espacio para tu práctica, no un tratamiento.</h2>
+    <div class="meaning-content">
+      <p>Esta app ofrece meditaciones guiadas y ejercicios de respiración para acompañar tu práctica personal. No es un servicio médico ni psicológico, y no reemplaza el diagnóstico, el tratamiento ni el acompañamiento de profesionales de la salud.</p>
+      <p>Si tienes una condición de salud física o mental, consulta con tu médico o terapeuta antes de empezar una práctica nueva. Respira siempre a tu ritmo: si algún ejercicio te genera mareo, malestar o angustia, detente y vuelve a una respiración natural.</p>
+      <p>No uses las meditaciones mientras manejas o haces cualquier actividad que requiera tu atención plena.</p>
+      <p><strong>Si estás atravesando una crisis o sientes que tu vida o la de otra persona corre peligro, comunícate de inmediato con los servicios de emergencia de tu zona.</strong></p>
+    </div>
+  </dialog>
+
+  <!-- Política de privacidad: describe lo que la web hace hoy. Revisar con un abogado antes de cobrar. -->
+  <dialog id="privacidad" class="meaning-dialog legal-dialog" aria-labelledby="privacy-title">
+    <div class="dialog-top"><span class="eyebrow">Privacidad</span><button class="close" aria-label="Cerrar política de privacidad" autofocus>×</button></div>
+    <h2 id="privacy-title">Política de privacidad</h2>
+    <div class="meaning-content">
+      <p class="legal-date">Última actualización: 28 de diciembre de 2026.</p>
+      <h3>Qué datos guarda esta app</h3>
+      <p>Para mostrarte tu progreso, la web guarda en el almacenamiento de este navegador: el nombre que elijas escribir (opcional), tu propósito de días, las fechas en que completaste una meditación, la duración y la categoría de cada sesión, qué meditación guiada escuchaste, cuáles marcaste como favoritas, los minutos, el ritmo y el sonido elegidos en cada respiración guiada, si elegiste ver o pausar el movimiento de las imágenes y si cerraste el aviso para instalar la app. Si una meditación se interrumpe, guarda por dónde ibas, hasta que la completes o la empieces de nuevo. Al abrir la app, el navegador guarda además una copia de la página para que abra sin internet. Los audios solo se guardan si eliges «Descargar meditaciones».</p>
+      <p>Estos datos <strong>quedan solo en tu dispositivo</strong>. La app no los envía a ningún servidor, no usa cookies de seguimiento ni herramientas de publicidad o analítica, y no comparte información con terceros. Si eliges «Copiar tu progreso» o «Guardar en un archivo», tu progreso se escribe en un archivo o en un texto que queda en tus manos: tú decides dónde guardarlo o a quién enviarlo.</p>
+      <h3 data-feature="novedades" hidden>Formulario de novedades</h3>
+      <p data-feature="novedades" hidden>Por ahora el formulario «Notificarme al lanzar» no guarda ni envía tu correo. Si en el futuro se activa, esta política se actualizará antes y te explicará para qué se usa y cómo darte de baja.</p>
+      <h3>Datos técnicos de acceso</h3>
+      <p>Como cualquier sitio web, el servicio de alojamiento puede registrar datos técnicos de las visitas (por ejemplo, la dirección IP y el tipo de navegador) para su funcionamiento y seguridad.</p>
+      <h3>Tus derechos</h3>
+      <p>Puedes borrar en cualquier momento los datos guardados en este navegador en «Tu perfil», con «Borrar tus datos», o borrando los datos del sitio desde la configuración del navegador. En Argentina, la Ley 25.326 de Protección de los Datos Personales te reconoce los derechos de acceso, rectificación y supresión. Para consultas: <span data-contacto>el mail de contacto se publicará con el lanzamiento</span>.</p>
+    </div>
+  </dialog>
+
+  <!-- Orden de carga: marca y lógica pura primero; la interfaz al final. -->
+  <script src="js/brand.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/spiral.js"></script>
+  <script src="js/sequence.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/offline.js"></script>
+  <script src="js/cover.js"></script>
+  <script src="js/scenes/luz.js"></script>
+  <script src="js/scenes/toroide.js"></script>
+  <script src="js/scenes/cuadrado.js"></script>
+  <script src="js/scenes/loto.js"></script>
+  <script src="js/breath.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
