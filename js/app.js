@@ -30,9 +30,25 @@ function scrollPage(y) { const area = scroller(); if (area) area.scrollTop = y; 
 function checkTopInset() {
   if (topInset.offsetHeight === 0 || isStandalone() || page.classList.contains('under-bar')) return;
   const y = Math.max(0, scrolled());
-  page.classList.add('under-bar'); scrollPage(y);
+  page.classList.add('under-bar'); if (y < 1) fitProfile(); scrollPage(y);
   status.textContent = status.textContent.replace(LOCK_HINT, lockHint()); // por si el margen llega con el reproductor ya abierto
 }
+// Tu perfil no siempre entra entero. Al abrirlo, si la barra corta una opción de la lista, se reparte un poco de aire entre los bloques
+// de arriba (hasta 50 puntos en total) para que esa opción empiece debajo de la barra. No se recalcula mientras la persona lo usa.
+const profileView = document.querySelector('#perfil');
+function fitProfile() {
+  profileView.style.removeProperty('--air');
+  if (profileView.hidden || !matchMedia('(max-width:559px)').matches) return;
+  const bar = document.querySelector('.tabbar').getBoundingClientRect().top - scrolled(); // como se ve al entrar, sin desplazar
+  const shown = [...profileView.querySelectorAll('.list-item')].filter(el => el.offsetHeight);
+  const cut = shown.find(el => { const { top, bottom } = el.getBoundingClientRect(); return top < bar - 1 && bottom > bar + 1; });
+  if (!cut) return;
+  const blocks = [...profileView.children].filter(el => el.offsetHeight), above = blocks.indexOf(cut.closest('.list'));
+  profileView.style.setProperty('--air', `${Math.ceil((bar - cut.getBoundingClientRect().top) / above * 10) / 10}px`);
+}
+window.addEventListener('resize', () => { if (scrolled() < 1) fitProfile(); }); // al desplazar, Safari esconde sus barras: ahí no se mueve nada
+if (document.fonts) document.fonts.ready.then(() => { if (scrolled() < 1) fitProfile(); }); // la letra de los títulos puede llegar después
+
 let currentView = '';
 function viewFromHash() {
   const id = decodeURIComponent(location.hash.slice(1)), name = OLD_ROUTES[id] || id;
@@ -57,6 +73,7 @@ function showView(name, { focus = true, scroll = 0 } = {}) {
   const heading = view.querySelector('h1');
   document.title = `${name === HOME_VIEW ? 'Hoy' : heading.textContent} · ${BRAND.name}`;
   if (name === 'guiadas' && shownFilter !== 'todas') drawGuided(); // lo recién escuchado sale de «Sin escuchar» al volver a entrar, no bajo el dedo
+  if (name === 'perfil') fitProfile();
   scrollPage(scroll);
   // El foco va al título: el lector de pantalla anuncia dónde está y Tab sigue desde ahí.
   if (focus) heading.focus({ preventScroll:true });
@@ -127,7 +144,7 @@ const { GUIDED_SESSIONS, SERIES_LENGTH, COLLECTIONS, BREATH, TOROID, SQUARE, NIG
 const { todayPlan } = window.Sequence;
 function sessionInfo(id) {
   const guided = GUIDED_SESSIONS[id];
-  return { id, title:guided.title, artwork:guided.artwork || ARTWORK, src:AUDIO_BASE + guided.file, target:guided.seconds, minutes:Math.max(1, Math.round(guided.seconds / 60)), label:`${numberLabel(guided)}\ncon la voz de ${BRAND.voice}` };
+  return { id, title:guided.title, artwork:guided.artwork || ARTWORK, src:AUDIO_BASE + guided.file, target:guided.seconds, minutes:wholeMinutes(guided.seconds), label:`${numberLabel(guided)}\ncon la voz de ${BRAND.voice}` };
 }
 
 // Portadas: fijas en las listas; con movimiento en Hoy y al abrir la meditación, si la sesión tiene scene.
@@ -155,6 +172,8 @@ let practiceId = Object.keys(GUIDED_SESSIONS)[0], practiceRecorded = false, runn
 let current = null /* la pone reset(), al final de este archivo */, loadedSrc = '', uiTimer = null, lastPosition = 0, expectedEnd = 0;
 const VOICE_MOTION_SECONDS = 50;
 let resumeAt = 0, waitingTimer = null; // punto para retomar si se corta internet, y aviso de espera
+// Minutos enteros, sin redondear hacia arriba: las tarjetas dicen el mismo número con que empieza el reloj (15:33 es «15 min»).
+const wholeMinutes = seconds => Math.max(1, Math.floor(Math.ceil(seconds) / 60));
 const formatTime = seconds => { const s = Math.max(0, Math.ceil(seconds)); return `${String(Math.floor(s / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`; };
 const position = () => Number.isFinite(player.currentTime) ? player.currentTime : 0;
 const reachedEnd = () => player.ended || position() >= current.target - .5;
@@ -223,7 +242,7 @@ function celebrate() {
   const ctx = starsCanvas.getContext('2d'); if (!ctx) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1), box = starsCanvas.getBoundingClientRect();
   starsCanvas.width = box.width * dpr; starsCanvas.height = box.height * dpr; ctx.scale(dpr, dpr);
-  const cx = box.width / 2, cy = box.height / 2, squash = Math.min(1, orbit.offsetHeight / 2 / 130), /* a lo alto no pasan de la espiral: el título queda limpio */ colors = ['#FFFFFF', '#FCE794', '#E1B354', '#F4DCA9'];
+  const cx = box.width / 2, cy = box.height / 2, squash = Math.min(1, orbit.offsetHeight / 2 / 130), /* a lo alto no pasan de la espiral: el título queda limpio */ colors = ['#FFFFFF', '#FCE794', '#E0B05C', '#F4DCA9'];
   const stars = Array.from({ length:36 }, () => {
     const a = Math.random() * Math.PI * 2, v = 40 + Math.random() * 90;
     return { a, v, size: 1.5 + Math.random() * 2.5, color: colors[Math.floor(Math.random() * colors.length)], spin: Math.random() * Math.PI, delay: Math.random() * 0.9 };
@@ -276,7 +295,7 @@ function unfinishedPosition(session, maxAge = Infinity) {
   return age >= 0 && age < maxAge && saved.position >= 5 && saved.position < session.target - 5 ? saved.position : 0;
 }
 // Con espacios que no se cortan: si no entra en el renglón, «faltan 9 min» baja entero.
-const minutesLeft = (session, heard) => `faltan\u00a0${Math.max(1, Math.round((session.seconds - heard) / 60))}\u00a0min`;
+const minutesLeft = (session, heard) => `faltan\u00a0${wholeMinutes(session.seconds - heard)}\u00a0min`;
 function render() {
   const t = resumeAt || position(); // a medias y sin sonar todavía, el audio está en cero: vale el lugar guardado
   timer.textContent = formatTime(current.target - t);
@@ -578,7 +597,7 @@ function transcriptBlock(g) {
 }
 // Número fijo de cada meditación («Meditación 02»): sale siempre de number, en js/catalog.js. Va en la lista y en el reproductor, no en Hoy: junto al día del propósito parecía que se salteaba una.
 const numberLabel = g => `Meditación ${String(g.number).padStart(2, '0')}`;
-const minutesOf = g => `${Math.round(g.seconds / 60)} min`;
+const minutesOf = g => `${wholeMinutes(g.seconds)} min`;
 function guidedCard(id) {
   const g = GUIDED_SESSIONS[id];
   const button = document.createElement('button');

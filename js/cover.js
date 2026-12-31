@@ -11,7 +11,7 @@
   const SLOW_CHECK = 10;          // cuadros que se miden para saber si el equipo puede con el movimiento
   const SPEED_EASE_SECONDS = 1.5;
   const EASE_SECONDS = 6;         // frenado suave
-  // Con texto y sin símbolos de pausa o reproducción: esos son del audio.
+  // Con texto y un cuadrito de imagen, sin símbolos de pausa o reproducción: esos son del audio.
   const LABELS = { moving: 'Detener imagen', stopped: 'Ver en movimiento' };
   const still = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
   const covers = [];
@@ -106,7 +106,7 @@
       if (!on && frame) { cancelAnimationFrame(frame); frame = 0; }
       const state = isPaused() || resting() ? 'stopped' : 'moving';
       button.hidden = !(wanted() && box.offsetHeight > 0 && (drawing || (isPaused() && goodConnection() && canDraw())));
-      if (button.dataset.state !== state) { button.dataset.state = state; button.firstElementChild.textContent = LABELS[state]; }
+      if (button.dataset.state !== state) { button.dataset.state = state; button.querySelector('span').textContent = LABELS[state]; }
       box.dataset.moving = String(on);
       if (wanted() && !drawing && !isPaused() && visible && !suspended && !document.hidden) load();
     }
