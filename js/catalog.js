@@ -91,10 +91,12 @@
   });
   // Un loto que se abre, irradia y se pliega. Va en tandas, con descanso a ritmo propio entre una y otra (TANDAS, en js/scenes/loto.js); free: qué se dice ahí.
   // Sin «more»: no conviene sumar respiraciones seguidas reteniendo el aire. subtitle, en cada ritmo: reemplaza al de la práctica.
+  // closing: cierre quieto, sin preguntas, con las palabras de Karunesh (literales; un renglón por frase).
   const nightCues = count => ({ inhala: count ? 'Con el cuenco claro, cuatro toques' : 'Con el cuenco claro', sosten: 'Con el más agudo, sin apretar', exhala: 'Suelta con el cuenco grave' });
   const nightSound = (name, detail, count) => ({ name, detail, intro: ['Este cuenco claro es para inhalar', 'El más agudo, para sostener', 'El más grave, para exhalar'], cues: nightCues(count) });
   const NIGHT = Object.freeze({
     id: 'pausa-nocturna', title: 'Pausa nocturna', artwork: 'assets/nocturna/miniatura-512.jpg',
+    closing: ['La noche ahora sostiene tu descanso.', 'Déjate ir a ese estado de relajación completa.', 'Suelta el día.'],
     scene: 'Loto', minutes: [3, 7], sounds: ['cuencos', 'cuenta'],
     guide: {
       subtitle: '4 · 7 · 8',

@@ -10,6 +10,10 @@
   const CLOSING_AFTER = 2.5; // segundos entre la última exhalación y la pantalla final
   const DRIFT = .25; // desfase tolerado entre la luz y el sonido, en segundos
   const SOUND_WAIT_MS = 1500; // si el sonido tarda más, la luz arranca igual
+  const STALL_MS = 1500; // sonido detenido más que esto: se avisa y la luz lo espera
+  const NO_SOUND_MS = 4000; // sin que empiece a sonar: el botón dice «Sin sonido»
+  const WHOLE_AFTER_MS = 5000; // con la práctica en marcha, se baja la pista entera por si se corta internet
+  const ASK_FROM_MINUTES = 3; // desde esta duración, salir a mitad se pregunta
   const NOTICE_MS = 5000; // cuánto se ve «Sin conexión» en el botón de sonido
   const SLOW_FRAME_MS = 28, SLOW_FRAMES = 40;
   const SOFT = { inhala: 'Suave, a tu medida', sosten: 'Es solo un descanso, sin esfuerzo', exhala: 'Sin apuro' };
@@ -42,6 +46,7 @@
 
     let minutes = 1, extra = false, turn = null;
     let running = false, base = 0, since = 0, frame = 0, lastFrame = 0, slow = 0;
+    let stalled = false, sounded = false, noSound = false, lastTime = 0, movedAt = 0, breathAt = 0, rewoundTo = -1, whole = null; // corte de internet: ver «Si se corta el sonido»
     let recorded = false, finished = false, leaving = false, said = '', phase = '', expectedEnd = 0, heardUntil = 0, wake = null;
     const rhythm = () => practice.rhythms.find(r => r.id === choice.rhythm);
     // practica: solo en las escenas cuya vuelta no entra justa en un minuto.
@@ -110,6 +115,8 @@
       const now = scene.dibujar(t, { minutos: minutes, quieta: reduced.matches, figura: withFigure, zona: fitScene(zone, box) });
       if (t >= practiceEnd()) complete();
       if (finished) return;
+      if (now.fase === 'inhala' && phase !== 'inhala') breathAt = t; // aquí empieza esta respiración
+      if (stalled) { phase = now.fase; return; } // las palabras son las del aviso
       if (now.fase === 'prepara') say(introAt(t), true, t > beginAt() ? 'A tu ritmo, sin exigirte' : '');
       // Con sonido, el lector de pantalla nombra solo las dos primeras respiraciones: después hablaría encima de las señales.
       else if (now.fase !== 'cierra') say(phases[now.fase], false, hintFor(now), now.n > 1 && choice.sound !== SILENT);
@@ -118,11 +125,11 @@
     }
     function tick(at) {
       if (!running) return;
-      // El tiempo sigue al sonido: si el audio se atrasa, la luz lo espera.
-      if (!audio.paused && audio.currentTime > .2 && Math.abs(audio.currentTime - clock()) > DRIFT) { base = audio.currentTime; since = performance.now(); }
+      followSound();
+      if (!running) return;
       if (lastFrame && at - lastFrame > SLOW_FRAME_MS) { slow += 1; if (slow === SLOW_FRAMES) state.scene.alivia(); } else if (slow > 0 && slow < SLOW_FRAMES) slow -= .5;
       lastFrame = at;
-      showSoundState(!audio.muted && clock() - base > 4 && audio.currentTime < .1);
+      showSoundState(noSound && !audio.muted);
       const end = state.timing.duracion(minutes) - .1;
       if (clock() >= end) { base = end; running = false; releaseWake(); paint(); return; }
       paint(); frame = requestAnimationFrame(tick);
@@ -134,7 +141,7 @@
 
     function run() {
       if (running) return;
-      running = true; lastFrame = 0; since = performance.now(); expectedEnd = Date.now() + Math.max(0, practiceEnd() - base) * 1000;
+      running = true; lastFrame = 0; since = movedAt = performance.now(); lastTime = audio.currentTime; expectedEnd = Date.now() + Math.max(0, practiceEnd() - base) * 1000;
       cancelAnimationFrame(frame); frame = requestAnimationFrame(tick);
       pauseButton.textContent = 'Pausar'; lockScreen.state('playing'); keepAwake();
     }
@@ -144,8 +151,63 @@
     }
     function resume() {
       if (running || finished || !dialog.open || !state.scene) return;
+      if (audio.error) { reload(); return; }
       if (Math.abs(audio.currentTime - base) > .4) { heardUntil = base; audio.currentTime = base; }
       audio.play().catch(() => {}); run();
+    }
+
+    // ===== Si se corta el sonido (internet lento o cortado): se invita a respirar con libertad y la luz espera. Con «Silencio» sigue sola =====
+    function followSound() {
+      const now = performance.now(), t = audio.currentTime, moving = !audio.paused && !audio.seeking && t > lastTime;
+      if (moving) { movedAt = now; noSound = false; sounded = true; }
+      lastTime = t;
+      const still = now - movedAt;
+      if (!audio.ended && (still > NO_SOUND_MS || (sounded && still > STALL_MS))) noSound = true;
+      if (audio.muted) { // la pista muda no manda: si se atrasó, se la pone al día
+        if (!moving || t < .2) return;
+        if (t > clock() + DRIFT) { base = t; since = now; }
+        else if (t < clock() - DRIFT * 4) { heardUntil = clock(); audio.currentTime = heardUntil; }
+        return;
+      }
+      if (stalled) {
+        since = now; if (t > .2) base = t; // la luz queda quieta
+        if (moving) backToSound();
+      } else if (sounded && !audio.paused && !audio.ended && still > STALL_MS) {
+        stalled = true; notice('Esperando el sonido. Si tarda, revisa tu conexión');
+        if (whole && whole.name === track()) reload();
+      } else if (!audio.paused && t > .2 && Math.abs(t - clock()) > DRIFT) { base = t; since = now; } // el tiempo sigue al sonido
+    }
+    function notice(note) { said = ''; say('Respira a tu ritmo', false, note); }
+    // Volvió: la respiración que quedó por la mitad empieza de nuevo. Una sola vez, para que con internet lento también se avance.
+    function backToSound() {
+      stalled = false; said = '';
+      if (audio.readyState < 4 || !breathAt || rewoundTo === breathAt || audio.currentTime - breathAt < DRIFT) return;
+      rewoundTo = base = breathAt; audio.currentTime = breathAt;
+    }
+    // La pista se cortó: se pide otra vez, o se usa la que ya se bajó entera, y se retoma donde empezó esa respiración.
+    function reload() {
+      const wait = sounded && !audio.muted, at = wait && breathAt ? breathAt : base, name = track();
+      stalled = wait; base = rewoundTo = at; heardUntil = at; if (wait) notice('Esperando el sonido. Si tarda, revisa tu conexión');
+      setSource(whole && whole.name === name ? URL.createObjectURL(whole.blob) : name, name);
+      const mine = audio.src;
+      audio.addEventListener('loadedmetadata', () => { if (audio.src === mine) { heardUntil = Math.max(at, clock()); audio.currentTime = wait ? at : clock(); } }, { once: true });
+      audio.play().catch(() => { if (audio.src === mine) interrupted(); });
+      run();
+    }
+    function interrupted() {
+      noSound = true; showSoundState(!audio.muted);
+      if (!dialog.open || recorded || audio.muted || !sounded) return; // si nunca sonó, la luz guía sola
+      const at = audio.currentTime > .2 ? audio.currentTime : base;
+      if (running) pause();
+      base = at; stalled = true; notice('Se cortó el sonido. Cuando vuelva tu conexión, toca «Continuar»');
+    }
+    audio.addEventListener('error', () => { if (loadedTrack) interrupted(); });
+    async function keepWhole(mine) {
+      const name = track();
+      if (turn !== mine || audio.muted || audio.readyState < 4 || audio.src.startsWith('blob:') || (navigator.connection && navigator.connection.saveData)) return;
+      const { buffered, duration } = audio;
+      if (buffered.length && buffered.end(buffered.length - 1) > duration - 1) return; // el navegador ya la tiene
+      try { const response = await fetch(name); if (response.ok) { const blob = await response.blob(); if (turn === mine) whole = { name, blob }; } } catch { /* sin conexión: queda lo que ya se bajó */ }
     }
 
     // ===== Sonido. «Silencio» deja correr la pista sin volumen: si la persona cambia de idea, el iPhone ya permitió que suene =====
@@ -159,7 +221,12 @@
     async function changeSound(next) {
       choice.sound = next; offlineUntil = 0; markSound(); remember(practice);
       const wanted = track(), stale = () => !dialog.open || choice.sound !== next || track() !== wanted;
-      if (next === SILENT || loadedTrack === wanted) { audio.muted = next === SILENT; heard = next; return; }
+      if (next === SILENT || (loadedTrack === wanted && !audio.error)) {
+        audio.muted = next === SILENT; heard = next;
+        if (audio.muted && stalled) { stalled = false; said = ''; if (!running) resume(); }
+        else if (!audio.muted && audio.currentTime > .2 && Math.abs(audio.currentTime - clock()) > DRIFT) { heardUntil = clock(); audio.currentTime = heardUntil; }
+        return;
+      }
       try { // se descarga entera para retomar en el segundo justo
         const response = await fetch(wanted);
         if (!response.ok) throw new Error(String(response.status));
@@ -186,11 +253,11 @@
       running = false; cancelAnimationFrame(frame); select(p);
       const { inhala, sosten, exhala, vacio } = rhythm(); Object.assign(state.timing.TIEMPOS, { inhala, exhala }, sosten ? { sosten } : {}, vacio ? { vacio } : {}); // junto con la pista del mismo ritmo
       if (rhythm().subtitle) subtitle.textContent = rhythm().subtitle;
-      minutes = length; extra = more; base = 0; heardUntil = 0; recorded = finished = false; said = phase = ''; phrase.textContent = hint.textContent = '';
+      minutes = length; extra = more; base = 0; heardUntil = 0; recorded = finished = stalled = sounded = noSound = false; breathAt = 0; rewoundTo = -1; whole = null; askExit(false); said = phase = ''; phrase.textContent = hint.textContent = '';
       setSource(track(), track()); heard = choice.sound; offlineUntil = 0; audio.muted = choice.sound === SILENT; openSounds(false); markSound(); showSoundState(false);
       const sounding = audio.play().catch(() => {});
-      lockScreen.show({ title: p.title, artist: hooks.artist, artwork: p.artwork, play: resume, pause: () => { if (running) pause(); } });
-      final.hidden = true; guide.hidden = pauseButton.hidden = false; pauseButton.textContent = 'Pausar';
+      lockScreen.show({ title: p.title, artist: hooks.artist, artwork: p.artwork, play: () => { askExit(false); resume(); }, pause: () => { if (running) pause(); } });
+      dialog.classList.remove('resting'); final.hidden = true; guide.hidden = pauseButton.hidden = false; pauseButton.textContent = 'Pausar';
       if (!dialog.open) { leaving = false; dialog.showModal(); hooks.onOpen(); }
       dialog.scrollTop = 0; dialog.focus();
       await Promise.all([prepare(p), Promise.race([sounding, new Promise(resolve => setTimeout(resolve, SOUND_WAIT_MS))])]);
@@ -198,6 +265,7 @@
       base = audio.currentTime; // el sonido pudo empezar antes que la imagen
       // Si se bloqueó el teléfono mientras cargaba, lo que ya suena sigue sonando.
       if (document.hidden && !audio.ended && (audio.muted || audio.paused)) pause(); else run();
+      setTimeout(keepWhole, WHOLE_AFTER_MS, mine);
     }
     // Se registra al terminar la última respiración, aunque la pantalla esté bloqueada.
     function complete() {
@@ -208,22 +276,39 @@
     function showFinal() {
       finished = true; openSounds(false); guide.hidden = pauseButton.hidden = true;
       const total = extra ? practice.minutes[0] + practice.more : minutes;
-      $('final-title').textContent = `Acabas de estar ${TIME_WORDS[total]} contigo.`;
+      const { closing } = practice; dialog.classList.toggle('resting', !!closing);
+      if (closing) $('final-title').replaceChildren(...closing.flatMap(line => { const span = document.createElement('span'); span.textContent = line; return [span, ' ']; }));
+      else $('final-title').textContent = `Acabas de estar ${TIME_WORDS[total]} contigo.`;
       $('more').hidden = !practice.more || extra || minutes !== practice.minutes[0];
       $('home').className = $('more').hidden ? 'button' : 'secondary-button';
-      $('question').hidden = $('answers').hidden = false; $('answer').hidden = true;
+      $('question').hidden = $('answers').hidden = !!closing; $('answer').hidden = true;
       final.hidden = false; dialog.scrollTop = 0; $('final-title').focus({ preventScroll: true });
       if (!running) paint();
     }
     function close() { if (dialog.open) dialog.close(); }
+    // Salir a mitad de una práctica larga se pregunta, como en las guiadas: un toque sin querer la perdería entera.
+    const exitConfirm = $('exit-confirm'), session = dialog.querySelector('.breath-session');
+    let goOn = false;
+    function askExit(open) { exitConfirm.hidden = !open; session.inert = open; }
+    // Devuelve true si quedó preguntando y la práctica sigue abierta.
+    function requestClose() {
+      if (!exitConfirm.hidden) return true;
+      if (recorded || extra || minutes < ASK_FROM_MINUTES || clock() < state.timing.TIEMPOS.prep) { close(); return false; }
+      goOn = running; if (running) pause();
+      openSounds(false); askExit(true); $('exit-stay').focus();
+      return true;
+    }
+    function stay() { askExit(false); pauseButton.focus(); if (goOn) resume(); }
+    $('exit-stay').addEventListener('click', stay);
+    $('exit-leave').addEventListener('click', () => { askExit(false); close(); });
     dialog.addEventListener('close', () => {
-      turn = null; pause(); lockScreen.clear(); openSounds(false);
-      audio.removeAttribute('src'); audio.load(); loadedTrack = '';
+      turn = null; whole = null; pause(); lockScreen.clear(); openSounds(false); askExit(false);
+      loadedTrack = ''; audio.removeAttribute('src'); audio.load();
       hooks.onClose(leaving);
     });
-    dialog.addEventListener('cancel', event => { event.preventDefault(); if (sounds.hidden) close(); else { openSounds(false); soundButton.focus(); } });
+    dialog.addEventListener('cancel', event => { event.preventDefault(); if (!exitConfirm.hidden) stay(); else if (sounds.hidden) requestClose(); else { openSounds(false); soundButton.focus(); } });
     dialog.addEventListener('click', event => { if (!event.target.closest('#breath-sounds,#breath-sound')) openSounds(false); });
-    $('exit').addEventListener('click', close);
+    $('exit').addEventListener('click', requestClose);
     $('home').addEventListener('click', () => { leaving = true; close(); });
     $('more').addEventListener('click', () => start(practice, practice.more, true));
     pauseButton.addEventListener('click', () => { if (running) pause(); else resume(); });
@@ -249,21 +334,21 @@
     // No se puede adelantar desde la pantalla bloqueada para sumar el día.
     audio.addEventListener('seeking', () => { if (audio.currentTime > heardUntil + 3) audio.currentTime = heardUntil; });
     // Una llamada o los auriculares desconectados detienen el sonido: la luz se detiene con él.
-    audio.addEventListener('pause', () => { if (running && !audio.ended && audio.paused && audio.currentTime > .2) { pause(); base = audio.currentTime; } });
+    audio.addEventListener('pause', () => { if (running && !audio.ended && !audio.error && audio.paused && audio.currentTime > .2) { pause(); base = audio.currentTime; } });
     document.addEventListener('visibilitychange', () => {
       if (!dialog.open) return;
       if (document.hidden) { if (running && (audio.muted || audio.paused)) pause(); return; } // sin sonido no hay cómo seguirla
       if (!running) return;
       if (audio.currentTime > .2) base = audio.currentTime;
       since = performance.now(); // si el sonido no llegó a empezar, el tiempo bloqueado no cuenta
-      lastFrame = 0; if (audio.paused && !audio.ended) pause(); else keepAwake();
+      lastFrame = 0; movedAt = since; if (audio.paused && !audio.ended && !audio.error) pause(); else keepAwake();
     });
     ['durationchange', 'playing', 'timeupdate', 'pause', 'seeked'].forEach(name => audio.addEventListener(name, () => { if (dialog.open) lockScreen.time(audio); }));
     window.addEventListener('resize', () => { if (dialog.open && !running) paint(); });
 
     select(practice);
     return {
-      dialog, close,
+      dialog, close, requestClose,
       forget() { practices.forEach(p => Object.assign(states.get(p).choice, defaults(p))); }, // al borrar los datos
       of(p) {
         const { choice: own } = states.get(p);

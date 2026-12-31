@@ -2,7 +2,7 @@
 // Un loto se abre al inhalar, irradia mientras se sostiene, y se pliega y pasa a ámbar al exhalar. Entre tandas descansa a medio abrir.
 (function (root) {
   'use strict';
-  const TIEMPOS = { prep: 16, inhala: 4, sosten: 7, exhala: 8, cierre: 14 };
+  const TIEMPOS = { prep: 16, inhala: 4, sosten: 7, exhala: 8, cierre: 32 }; // cierre: Karunesh dice su frase (entra 4 s después de la última exhalación)
   const SENALES = [.3, 4.3, 8.3]; // segundos en que se presenta cada cuenco
   // [tandas, respiraciones por tanda], según los segundos de pausa. El tiempo que sobra se reparte entre las tandas, para respirar al ritmo propio.
   // 4-7-8: tandas de cuatro, el máximo que indica para empezar el programa de Andrew Weil (Universidad de Arizona).

@@ -258,7 +258,7 @@ body:has(dialog[open]) { overflow:hidden; }
 .timer { font-size:3rem; font-weight:300; line-height:1.15; font-variant-numeric:tabular-nums; }
 .practice-note { margin:0; color:var(--muted); font-size:.9375rem; text-wrap:balance; }
 .practice-journey-note { margin:0; color:var(--gold); font-size:.9375rem; text-wrap:balance; }
-#practice-dialog > .dialog-actions { position:sticky; bottom:-24px; z-index:4; padding:10px 0; background:var(--space); }
+#practice-dialog > .dialog-actions { position:sticky; bottom:-24px; z-index:4; padding:10px 0; background:var(--space); border-radius:1px; } /* el radio evita una línea dorada de un punto que Chrome deja junto al botón en algunas densidades */
 .dialog-actions { display:flex; flex-direction:column; gap:10px; }
 #player-text { text-align:left; }
 #player-text:empty { display:none; }
@@ -290,6 +290,7 @@ body:has(dialog[open]) { overflow:hidden; }
 #practice-dialog:is(.playing,.finished).only-time .session-label { display:none; }
 #practice-dialog.scrolls > .dialog-actions::before { content:""; position:absolute; left:0; right:0; bottom:100%; height:28px; background:linear-gradient(rgba(var(--space-rgb),0),var(--space)); pointer-events:none; } /* hay más texto debajo */
 @media(min-width:761px) { .exit-confirm { position:absolute; } }
+#breath-exit-confirm { text-align:center; }
 .exit-confirm h3 { margin:0; font-family:var(--serif); font-size:1.625rem; font-weight:400; line-height:1.3; }
 .exit-confirm p { margin:0; max-width:380px; color:var(--muted); }
 .exit-confirm .dialog-actions { width:100%; max-width:380px; margin-top:12px; }
@@ -373,6 +374,14 @@ dialog[open],dialog[open]::backdrop,.exit-confirm { animation:fade-in .3s ease-o
 .brand .symbol { flex:none; width:36px; height:36px; --line-w:6; --thin-w:0; }
 /* En un celular bajo, los dos botones ya dicen «Continuar» y «Empezar de nuevo»: la frase cede su lugar para que se vean. */
 @media(max-width:899px) and (max-height:600px) { #hoy:has(#today-restart:not([hidden])) #hoy-lead { display:none; } }
+/* Si además ya sumó su día, el título y la tarjeta de días ya lo cuentan: se compacta para que la barra no la corte. */
+@media(max-width:559px) and (max-height:663px) { #hoy:has(#today-restart:not([hidden])):has(#today-progress:not([hidden])) #hoy-lead { display:none; } #hoy:has(#today-restart:not([hidden])):has(#today-progress:not([hidden])) #today-more { margin-top:24px; } }
+@media(max-width:559px) and (max-height:600px) {
+  #hoy:has(#today-restart:not([hidden])):has(#today-progress:not([hidden])) { gap:12px; }
+  #hoy:has(#today-restart:not([hidden])):has(#today-progress:not([hidden])) #today-meta { display:none; }
+  #hoy:has(#today-restart:not([hidden])) #today-progress { padding-block:10px; }
+  #hoy:has(#today-restart:not([hidden])):has(#today-progress:not([hidden])) #today-more { margin-top:16px; } /* el rótulo que sigue empieza debajo de la barra */
+}
 @media(max-width:350px) and (max-height:600px) { #hoy:has(#today-restart:not([hidden])) .today-cover { display:none; } }
 
 /* Las fotos se funden con el fondo y su control queda fuera de ellas. */
@@ -567,6 +576,16 @@ dialog[open],dialog[open]::backdrop,.exit-confirm { animation:fade-in .3s ease-o
 .breath-answers .option-chip { flex:1 1 auto; padding:8px 6px; background:rgba(var(--space-rgb),.55); }
 .breath-end { display:flex; gap:10px; }
 .breath-end > * { padding-inline:8px; }
+/* Cierre quieto (Pausa nocturna): la imagen baja su luz, queda la frase y una salida discreta. */
+#breath-canvas { transition:opacity 4s ease-out; }
+.resting #breath-canvas { opacity:.4; }
+.resting #breath-final { gap:14px; }
+.resting #breath-final h2 { font-size:1.625rem; line-height:1.35; }
+.resting #breath-final h2 span { display:block; text-wrap:balance; }
+.resting #breath-final h2 span + span { margin-top:.4em; }
+.resting #breath-result { order:1; color:#A3B1C6; font-weight:400; }
+.resting .breath-end { order:2; justify-content:center; }
+.resting #breath-home { width:auto; padding-inline:24px; border-color:transparent; background:none; color:#A3B1C6; font-weight:400; }
 @media(max-height:640px) { #breath-guide { min-height:4.8rem; } }
 @media(max-height:430px) {
   .breath-session { grid-template:auto minmax(0,1fr)/minmax(0,1.05fr) minmax(0,1fr); column-gap:16px; padding:calc(6px + var(--safe-top)) max(20px,env(safe-area-inset-right,0px)) calc(8px + var(--safe-bottom)) max(20px,env(safe-area-inset-left,0px)); }
@@ -580,10 +599,14 @@ dialog[open],dialog[open]::backdrop,.exit-confirm { animation:fade-in .3s ease-o
   .breath-answers { gap:6px; }
   .breath-answers .option-chip { min-height:44px; padding:4px; font-size:.9375rem; white-space:nowrap; } /* en un renglón también con letras anchas */
   #breath-answer { font-size:.875rem; line-height:1.35; }
+  #breath-result { text-wrap:balance; }
+  .resting #breath-final { gap:6px; }
+  .resting #breath-final h2 { font-size:1.25rem; line-height:1.3; letter-spacing:0; }
+  .resting #breath-final h2 span + span { margin-top:.2em; }
 }
 @media(min-width:560px) and (max-width:899px) and (max-height:430px) {
 }
-@media(min-width:560px) and (max-width:899px) and (max-height:270px) { #breath-final { gap:4px; } #breath-final h2 { font-size:1rem; letter-spacing:-.01em; } #breath-result,#breath-question { line-height:1.25; } }
+@media(min-width:560px) and (max-width:899px) and (max-height:299px) { #breath-final { gap:4px; } #breath-final h2 { font-size:1rem; letter-spacing:-.01em; } #breath-result,#breath-question { line-height:1.25; } .resting #breath-final { gap:2px; } .resting #breath-final h2 { font-size:1.125rem; line-height:1.25; } }
 
 /* 17. Respiración consciente: una tarjeta por práctica, cada una con su geometría (SVG calculado, sin filtros). */
 .night::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:

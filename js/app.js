@@ -171,7 +171,7 @@ const player = document.querySelector('#session-audio');
 let practiceId = Object.keys(GUIDED_SESSIONS)[0], practiceRecorded = false, running = false;
 let current = null /* la pone reset(), al final de este archivo */, loadedSrc = '', uiTimer = null, lastPosition = 0, expectedEnd = 0;
 const VOICE_MOTION_SECONDS = 50;
-let resumeAt = 0, waitingTimer = null; // punto para retomar si se corta internet, y aviso de espera
+let resumeAt = 0, waitingTimer = null, waitingAudio = false; // punto para retomar si se corta internet, y aviso de espera
 // Minutos enteros, sin redondear hacia arriba: las tarjetas dicen el mismo número con que empieza el reloj (15:33 es «15 min»).
 const wholeMinutes = seconds => Math.max(1, Math.floor(Math.ceil(seconds) / 60));
 const formatTime = seconds => { const s = Math.max(0, Math.ceil(seconds)); return `${String(Math.floor(s / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`; };
@@ -300,7 +300,7 @@ function render() {
   const t = resumeAt || position(); // a medias y sin sonar todavía, el audio está en cero: vale el lugar guardado
   timer.textContent = formatTime(current.target - t);
   drawSpiral(t / current.target);
-  if (running && !practiceRecorded) phase.textContent = 'Escucha y déjate guiar';
+  if (running && !practiceRecorded) phase.textContent = waitingAudio ? '' : 'Escucha y déjate guiar'; // sin sonido no hay nada que escuchar
   updatePositionState();
   checkCompletion();
 }
@@ -370,7 +370,7 @@ const soundStopsOnLock = () => isIOS() && page.classList.contains('under-bar');
 const lockHint = () => soundStopsOnLock() ? SAFARI_HINT : LOCK_HINT;
 function reset() {
   player.pause();
-  lastPosition = 0; expectedEnd = 0; resumeAt = 0; practiceRecorded = false; clearTimeout(waitingTimer);
+  lastPosition = 0; expectedEnd = 0; resumeAt = 0; waitingAudio = false; practiceRecorded = false; clearTimeout(waitingTimer);
   if (loadedSrc) { try { player.currentTime = 0; } catch { /* sin metadatos aún */ } }
   setRunningUI(false);
   current = sessionInfo(practiceId);
@@ -384,10 +384,10 @@ function reset() {
   starControl.setAttribute('aria-label','Comenzar');
   syncPlayer();
 }
-function updatePracticeNote() {
+function updatePracticeNote(alreadySaid = false) { // alreadySaid: el renglón de arriba ya dice que el día estaba sumado
   const s = profileStats(journeyState), todayDone = dayCounted(journeyState, localDay());
   practiceNote.textContent = s.complete ? `Propósito de ${daysLabel(journeyState.target)} cumplido. Esta práctica queda en tu historial.`
-    : todayDone ? `Tu propósito: ${s.count} de ${daysLabel(journeyState.target)}. Hoy ya sumaste tu día.`
+    : todayDone ? `Tu propósito: ${s.count} de ${daysLabel(journeyState.target)}.${alreadySaid ? '' : ' Hoy ya sumaste tu día.'}`
     : `Tu propósito: ${s.count} de ${daysLabel(journeyState.target)}. Completa esta meditación para sumar el día de hoy.`;
 }
 // El reproductor suma un paso al historial: Atrás lo cierra (o pregunta) en lugar de cambiar la pantalla de atrás.
@@ -399,7 +399,7 @@ function handlePlayerBack() {
   if (ignoreBack) { ignoreBack = false; if (playerOpen() && !playerInHistory()) pushPlayer(); return playerOpen(); }
   if (!playerOpen()) return playerInHistory();
   if (playerInHistory()) return true;
-  if (breath.dialog.open) { breath.close(); return true; }
+  if (breath.dialog.open) { if (breath.requestClose()) pushPlayer(); return true; }
   if (needsExitConfirm()) { pushPlayer(); askConfirm('exit'); } else dialog.close();
   return true;
 }
@@ -450,10 +450,10 @@ player.addEventListener('loadedmetadata', () => {
 player.addEventListener('waiting', () => {
   clearTimeout(waitingTimer);
   if (!running || practiceRecorded) return;
-  waitingTimer = setTimeout(() => { status.textContent = 'Esperando el audio. Si tarda, revisa tu conexión a internet.'; }, 1500);
+  waitingTimer = setTimeout(() => { waitingAudio = true; phase.textContent = ''; status.textContent = 'Esperando el audio. Si tarda, revisa tu conexión a internet.'; }, 1500);
 });
 player.addEventListener('playing', () => {
-  clearTimeout(waitingTimer);
+  clearTimeout(waitingTimer); waitingAudio = false;
   if (practiceRecorded || !dialog.open) return;
   playedHere = true;
   setRunningUI(true);
@@ -487,7 +487,7 @@ player.addEventListener('timeupdate', () => { if (!player.seeking) lastPosition 
 player.addEventListener('seeking', () => { if (position() > lastPosition + 3) player.currentTime = lastPosition; });
 player.addEventListener('error', () => {
   if (!loadedSrc) return;
-  setRunningUI(false); clearTimeout(waitingTimer);
+  setRunningUI(false); clearTimeout(waitingTimer); waitingAudio = false; phase.textContent = '';
   if (!practiceRecorded) resumeAt = Math.max(resumeAt, lastPosition);
   status.textContent = resumeAt ? 'Se cortó el audio. Revisa tu conexión a internet y toca «Continuar»: la meditación sigue donde quedó.'
     : 'No pudimos cargar el audio de esta sesión. Revisa tu conexión a internet y vuelve a intentarlo en unos minutos.';
@@ -875,7 +875,7 @@ function recordPracticeDay() {
   // Fecha del final real del audio: si se mira el celular después de medianoche, cuenta el día en que terminó.
   const endedAt = expectedEnd ? Math.min(Date.now(), expectedEnd) : Date.now();
   const outcome = savePractice(GUIDED_SESSIONS[practiceId].category, current.minutes, new Date(endedAt), current.id);
-  updatePracticeNote();
+  updatePracticeNote(outcome === 'already');
   status.textContent = outcome === 'already' ? 'Hoy ya habías sumado tu día; esta sesión queda en tu historial.'
     : outcome === 'finished' ? 'Tu propósito ya estaba cumplido; puedes comenzar uno nuevo en Hoy.'
     : outcome === 'completed' ? 'Cumpliste tu propósito. Tu espiral llegó a la luz interior.'

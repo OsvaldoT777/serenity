@@ -15,8 +15,6 @@
   <meta name="apple-mobile-web-app-title" content="SERENITY">
   <link rel="preload" href="fonts/lora-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/app.css">
-  <!-- Solo en la copia de prueba: aquí no se puede instalar, así que no se ofrece. -->
-  <style>#install-link,#install-hint{display:none!important}</style>
 </head>
 <body>
   <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -536,6 +534,11 @@
   </dialog>
   <!-- «Respira con la luz»: js/breath.js. -->
   <dialog id="breath-dialog" aria-label="Respira con la luz" tabindex="-1">
+    <div id="breath-exit-confirm" class="exit-confirm" role="alertdialog" aria-labelledby="breath-exit-title" aria-describedby="breath-exit-desc" hidden>
+      <h3 id="breath-exit-title">¿Salir de la respiración?</h3>
+      <p id="breath-exit-desc">Si sales ahora, la próxima vez empieza desde el principio. El día se suma cuando llegas al final.</p>
+      <div class="dialog-actions"><button type="button" class="button" id="breath-exit-stay">Seguir respirando</button><button type="button" class="secondary-button" id="breath-exit-leave">Salir</button></div>
+    </div>
     <div class="breath-session"><canvas id="breath-canvas" aria-hidden="true"></canvas>
       <div class="breath-top">
         <button type="button" id="breath-exit"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</button>
