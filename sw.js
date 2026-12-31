@@ -1,7 +1,7 @@
 // Service worker: la web abre sin conexión y las meditaciones descargadas suenan sin internet.
 // Al publicar cambios en archivos de la lista, subí VERSION para que los dispositivos tomen la nueva copia.
 'use strict';
-const VERSION = 'v65';
+const VERSION = 'v66';
 const SHELL_CACHE = `app-meditacion-shell-${VERSION}`;
 const AUDIO_CACHE = 'app-meditacion-audio-v1'; // no depende de VERSION: las descargas sobreviven a las actualizaciones
 const SHELL = [
