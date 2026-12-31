@@ -1135,13 +1135,13 @@ const INSTALL_DISMISSED = 'app-meditacion.install-dismissed';
 const installHint = document.querySelector('#install-hint');
 const installButton = document.querySelector('#install-button');
 let deferredInstall = null; // evento beforeinstallprompt (Chrome y Edge en Android y escritorio)
-// Safari borra lo guardado tras varios días sin entrar y, si la app está dentro de otra página (claude.ai), al cerrarse.
+// En iPhone, Safari y los demás navegadores borran lo guardado tras varios días sin entrar y, si la app está dentro de otra página (claude.ai), al cerrarse.
 // La app instalada no tiene ese límite. Fuente: webkit.org/tracking-prevention
 const isFramed = () => { try { return window.top !== window.self; } catch { return true; } };
 function storageAdvice() {
   const comeBack = 'Puedes cerrar la ventana y volver cuando quieras.';
   if (!isIOS() || isStandalone()) return comeBack;
-  return isFramed() ? 'En iPhone puede borrarse al cerrar Safari: antes de salir, entra en «Pasar mi progreso a otro teléfono» y cópialo.'
+  return isFramed() ? 'En iPhone puede borrarse al cerrar el navegador: antes de salir, entra en «Pasar mi progreso a otro teléfono» y cópialo.'
     : `${comeBack} En iPhone, si pasan varios días sin entrar, podría borrarse. Guarda una copia cada tanto.`;
 }
 function isStandalone() { return (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
