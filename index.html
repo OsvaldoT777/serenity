@@ -108,15 +108,22 @@
       <a class="back" href="#hoy" hidden><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
       <h1 id="guiadas-title" tabindex="-1">Meditaciones guiadas</h1>
       <p class="lead">Una voz te acompaña de principio a fin.</p>
-      <!-- Filtro por tema: aparece cuando haya guiadas en más de una categoría. -->
-      <div class="filters" id="guided-filter" role="group" aria-label="Tema" hidden></div>
+      <p class="note offline-note" id="guided-offline" role="status" hidden></p>
       <!-- Buscar y filtrar: aparece desde 7 meditaciones (js/library.js). -->
       <div class="guided-tools" id="guided-tools" hidden>
         <div class="search"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="guided-search" aria-label="Buscar por nombre o número" placeholder="Buscar" autocomplete="off" enterkeyhint="search" maxlength="60"></div>
+        <button type="button" class="filter-button" id="filter-button" aria-expanded="false" aria-controls="filter-panel" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M19 7.5h1M4 16.5h1M11 16.5h9"/><circle cx="16" cy="7.5" r="2.6"/><circle cx="8" cy="16.5" r="2.6"/></svg><span>Filtrar</span></button>
+        <!-- Duración y tema: plegados, para que la lista quede cerca. -->
+        <div class="filter-panel" id="filter-panel" role="group" aria-label="Filtrar por duración y tema" hidden>
+          <fieldset class="option-group" id="filter-duration"><legend>Duración</legend></fieldset>
+          <fieldset class="option-group" id="filter-theme"><legend>Tema</legend></fieldset>
+          <button type="button" class="button" id="filter-done"></button>
+        </div>
         <div class="filters" id="guided-show" role="group" aria-label="Mostrar">
           <button type="button" class="option-chip" data-show="todas" aria-pressed="true">Todas</button>
           <button type="button" class="option-chip" data-show="pendientes" aria-pressed="false">Sin escuchar</button>
           <button type="button" class="option-chip" data-show="favoritas" aria-pressed="false">Favoritas</button>
+          <button type="button" class="option-chip" data-show="descargadas" aria-pressed="false" hidden>Descargadas</button>
         </div>
       </div>
       <p class="note" id="guided-found" role="status"></p>
@@ -380,14 +387,11 @@
     <section class="view" id="sin-conexion" data-parent="guiadas" aria-labelledby="offline-title" hidden>
       <a class="back" href="#guiadas"><svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg>Volver</a>
       <h1 id="offline-title" tabindex="-1">Escuchar sin conexión</h1>
-      <div class="panel-actions" id="offline-panel">
-        <p id="offline-text">Descarga las meditaciones a este dispositivo para practicar sin internet.</p>
-                <div class="profile-actions">
-                  <button type="button" class="secondary-button" id="offline-download">Descargar meditaciones</button>
-                  <button type="button" class="secondary-button" id="offline-remove" hidden>Borrar descargas</button>
-                </div>
-                <p id="offline-status" class="offline-status" role="status" aria-live="polite"></p>
-      </div>
+      <p class="lead" id="offline-text"></p>
+      <div id="offline-lists"></div>
+      <p class="note" id="offline-ios" hidden>En iPhone, las descargas pueden borrarse si pasan varios días sin entrar. Para que duren, <a class="note-link" href="#instalar">instala la app</a> y descárgalas ahí.</p>
+      <button type="button" class="secondary-button" id="offline-remove" hidden></button>
+      <p id="offline-status" class="visually-hidden" role="status"></p>
     </section>
 
     <section class="view" id="progreso" data-parent="perfil" aria-labelledby="progreso-title" hidden>
@@ -587,7 +591,7 @@
     <div class="meaning-content">
       <p class="legal-date">Última actualización: 28 de diciembre de 2026.</p>
       <h3>Qué datos guarda esta app</h3>
-      <p>Para mostrarte tu progreso, la web guarda en el almacenamiento de este navegador: el nombre que elijas escribir (opcional), tu propósito de días, las fechas en que completaste una meditación, la duración y la categoría de cada sesión, qué meditación guiada escuchaste, cuáles marcaste como favoritas, los minutos, el ritmo y el sonido elegidos en cada respiración guiada, si elegiste ver o pausar el movimiento de las imágenes y si cerraste el aviso para instalar la app. Si una meditación se interrumpe, guarda por dónde ibas, hasta que la completes o la empieces de nuevo. Al abrir la app, el navegador guarda además una copia de la página para que abra sin internet. Los audios solo se guardan si eliges «Descargar meditaciones».</p>
+      <p>Para mostrarte tu progreso, la web guarda en el almacenamiento de este navegador: el nombre que elijas escribir (opcional), tu propósito de días, las fechas en que completaste una meditación, la duración y la categoría de cada sesión, qué meditación guiada escuchaste, cuáles marcaste como favoritas, los minutos, el ritmo y el sonido elegidos en cada respiración guiada, si elegiste ver o pausar el movimiento de las imágenes y si cerraste el aviso para instalar la app. Si una meditación se interrumpe, guarda por dónde ibas, hasta que la completes o la empieces de nuevo. Al abrir la app, el navegador guarda además una copia de la página para que abra sin internet. Los audios solo se guardan si tocas «Descargar».</p>
       <p>Estos datos <strong>quedan solo en tu dispositivo</strong>. La app no los envía a ningún servidor, no usa cookies de seguimiento ni herramientas de publicidad o analítica, y no comparte información con terceros. Si eliges «Copiar tu progreso» o «Guardar en un archivo», tu progreso se escribe en un archivo o en un texto que queda en tus manos: tú decides dónde guardarlo o a quién enviarlo.</p>
       <h3 data-feature="novedades" hidden>Formulario de novedades</h3>
       <p data-feature="novedades" hidden>Por ahora el formulario «Notificarme al lanzar» no guarda ni envía tu correo. Si en el futuro se activa, esta política se actualizará antes y te explicará para qué se usa y cómo darte de baja.</p>
@@ -607,6 +611,7 @@
   <script src="js/sequence.js"></script>
   <script src="js/library.js"></script>
   <script src="js/offline.js"></script>
+  <script src="js/downloads.js"></script>
   <script src="js/cover.js"></script>
   <script src="js/scenes/luz.js"></script>
   <script src="js/scenes/toroide.js"></script>

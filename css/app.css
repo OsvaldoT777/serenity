@@ -523,6 +523,49 @@ dialog[open],dialog[open]::backdrop,.exit-confirm { animation:fade-in .3s ease-o
   #guided-show .option-chip { padding-inline:12px; }
 }
 
+/* 15b. «Filtrar»: duración y tema, en un panel plegado junto al buscador. */
+.guided-tools { flex-flow:row wrap; }
+.guided-tools .search { flex:1 1 9rem; }
+.guided-tools > :is(#guided-show,.filter-panel) { flex:1 0 100%; }
+@media(min-width:560px) and (max-height:430px) { .guided-tools > #guided-show { flex:0 1 auto; } }
+.filter-button { display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:0 14px; border:1px solid #5B6982; border-radius:12px; background:transparent; }
+.filter-button .icon { width:20px; height:20px; color:var(--muted); }
+.filter-button:is(.on,[aria-expanded="true"]) { border-color:var(--gold); color:var(--gold); }
+.filter-button:is(.on,[aria-expanded="true"]) .icon { color:inherit; }
+@media(hover:hover) { .filter-button:hover:not(.on,[aria-expanded="true"]) { border-color:var(--ivory); } }
+.filter-panel { display:flex; flex-direction:column; gap:18px; padding:16px; border:1px solid var(--edge); border-radius:14px; background:var(--surface); }
+.filter-panel .option-group legend { margin-bottom:10px; }
+
+/* 15c. Descargas: una fila por audio, con su peso, su avance y un solo botón. */
+.download-list { margin:0; padding:0; list-style:none; }
+.download-row { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:12px; }
+.download-row + .download-row { border-top:1px solid var(--edge); }
+.download-row .row-art { width:46px; height:46px; }
+.download-row .row-text { flex:1 1 8rem; }
+.download-row .row-title { font-size:1rem; line-height:1.35; }
+.download-note { flex:1 0 100%; margin:0; font-size:.875rem; line-height:1.45; }
+.download-note:empty { display:none; }
+.guided-saved,.download-row .row-sub.done { color:var(--ivory); font-size:.875rem; line-height:1.4; }
+:is(.guided-saved,.download-row .done,.download-line .done)::before { content:""; display:inline-block; width:12px; height:12px; margin-right:5px; vertical-align:-1px; background:var(--gold); -webkit-mask:var(--down) center/contain no-repeat; mask:var(--down) center/contain no-repeat; }
+:root { --down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 1v6.5M3 5l3 3 3-3M1.5 11h9'/%3E%3C/svg%3E"); }
+.download-button { flex:none; margin-left:auto; min-width:6.25rem; min-height:44px; padding:6px 12px; border:1px solid #5B6982; border-radius:10px; background:transparent; font-size:.9375rem; }
+.download-button.main { border-color:rgba(var(--gold-rgb),.55); background:rgba(var(--gold-rgb),.07); color:var(--gold); }
+@media(hover:hover) { .download-button:hover { border-color:var(--ivory); } .download-button.main:hover { border-color:var(--gold); background:rgba(var(--gold-rgb),.14); } }
+.download-bar { display:block; height:3px; border-radius:2px; background:var(--edge); overflow:hidden; }
+.download-bar > span { display:block; height:100%; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .25s linear; }
+.download-row .download-bar { position:absolute; left:12px; right:12px; bottom:3px; }
+#offline-lists { display:flex; flex-direction:column; gap:22px; }
+#offline-lists .guided-set h3 { margin:0; font-family:var(--serif); font-weight:400; font-size:1.1875rem; }
+#offline-lists .guided-set > ul { margin:4px 0 18px; }
+#offline-remove.asking { border-color:var(--gold); color:var(--gold); }
+.offline-note { padding:10px 14px; border:1px solid var(--edge); border-radius:10px; color:var(--ivory); }
+.download-line button { display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:0 4px; border:0; background:none; color:var(--muted); font-size:.875rem; text-align:left; }
+.download-line .icon { width:18px; height:18px; }
+@media(hover:hover) { .download-line button:hover { color:var(--ivory); } }
+.download-line p { margin:0; padding:0 4px 8px; font-size:.875rem; }
+.download-line p.done { padding-block:11px; color:var(--muted); }
+.download-line .download-bar { margin:0 4px 8px; }
+
 /* 16. «Respira con la luz»: su pantalla y la práctica a pantalla completa. */
 .row-art { flex:none; width:52px; height:52px; border-radius:10px; object-fit:cover; background:var(--space); }
 :is(#breath-rhythm,#nocturna-rhythm) .option-chip { line-height:1.25; }
@@ -653,6 +696,8 @@ a.practica:active { background-color:rgba(80,104,156,.4); }
   #respirar header { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 16px; padding-right:44px; } #respirar h1 { padding:0; } #respirar .lead { margin:0; }
 }
 @media(min-width:560px) and (max-width:700px) and (max-height:500px) { #respirar { gap:4px; } .practicas { gap:6px; } .practica { gap:8px; min-height:66px; padding:2px 8px; } .practica-texto { row-gap:0; line-height:1.2; } .practica-titulo { line-height:1.2; } .geo { width:44px; height:44px; } }
+/* En el celular acostado más bajo, una frase que pasa a dos renglones (según la letra del teléfono) no acerca la tarjeta a la barra. */
+@media(min-width:560px) and (max-width:700px) and (max-height:260px) { .practica { min-height:62px; padding-block:0; } }
 
 /* 18. Las cuatro respiraciones: la tarjeta llena el alto y el dibujo ocupa lo que dejan el texto y los botones. */
 :is(#luz,#toroidal,#cuadrada,#nocturna) { --room:min(1040px,100vh - var(--safe-top) - var(--bar) - 48px); --room:min(1040px,100svh - var(--safe-top) - var(--bar) - 48px); min-height:var(--room); }

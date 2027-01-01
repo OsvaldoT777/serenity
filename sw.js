@@ -1,7 +1,7 @@
 // Service worker: la web abre sin conexión y las meditaciones descargadas suenan sin internet.
 // Al publicar cambios en archivos de la lista, subí VERSION para que los dispositivos tomen la nueva copia.
 'use strict';
-const VERSION = 'v66';
+const VERSION = 'v69';
 const SHELL_CACHE = `app-meditacion-shell-${VERSION}`;
 const AUDIO_CACHE = 'app-meditacion-audio-v1'; // no depende de VERSION: las descargas sobreviven a las actualizaciones
 const SHELL = [
@@ -17,6 +17,7 @@ const SHELL = [
   'js/sequence.js',
   'js/library.js',
   'js/offline.js',
+  'js/downloads.js',
   'js/cover.js',
   'js/scenes/luz.js',
   'js/scenes/toroide.js',
@@ -115,6 +116,8 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.includes('/audio/')) {
+    // «?descarga» lo agrega js/offline.js: una versión nueva del audio tiene que venir del servidor, no de la copia guardada.
+    if (url.search === '?descarga') return;
     // Solo responde si el audio fue descargado; si no, el navegador lo pide a la red como siempre.
     event.respondWith(audioFromCache(request).then(r => r || fetch(request)));
     return;

@@ -9,11 +9,24 @@
   const SCENES = Object.freeze({
     lago: { name: 'lago', script: 'js/scenes/lago.js', focus: 48, still: 'assets/01/quieta.jpg', parts: [['assets/01/imagen.jpg', 'assets/01/mascara.jpg']] }, // 01
     dosOrillas: { name: 'dosOrillas', script: 'js/scenes/dosOrillas.js', focus: 68, still: 'assets/02/quieta.jpg', parts: [['assets/02/imagen.jpg', 'assets/02/mascara.jpg']] }, // 02
-    rio: { name: 'rio', script: 'js/scenes/rio.js', focus: 36, still: 'assets/03/quieta.jpg', parts: [1, 2, 3].map(n => [`assets/03/tramo-${n}.jpg`, `assets/03/mascara-${n}.jpg`]) }
+    rio: { name: 'rio', script: 'js/scenes/rio.js', focus: 36, still: 'assets/03/quieta.jpg', parts: [1, 2, 3].map(n => [`assets/03/tramo-${n}.jpg`, `assets/03/mascara-${n}.jpg`]) },
+    // Bases de cada categoría (ver CATEGORY_COVERS).
+    espejo: { name: 'espejo', script: 'js/scenes/espejo.js', focus: 61, still: 'assets/base/dormir/quieta.jpg', parts: [['assets/base/dormir/imagen.jpg', 'assets/base/dormir/mascara.jpg']] },
+    nubes: { name: 'nubes', script: 'js/scenes/nubes.js', focus: 52, still: 'assets/base/estres/quieta.jpg', parts: [['assets/base/estres/imagen.jpg', 'assets/base/estres/mascara.jpg']] },
+    amanecer: { name: 'miAmanecer', script: 'js/scenes/cielo.js', focus: 63, still: 'assets/base/meditacion/quieta.jpg', parts: [['assets/base/meditacion/imagen.jpg', 'assets/base/meditacion/mascara.jpg']] },
+    portal: { name: 'portal', script: 'js/scenes/cielo.js', focus: 47, parts: [['assets/base/cosmica/imagen.jpg']] }
   });
-  const GUIDED_SESSIONS = Object.freeze({
+  // Imagen base de cada categoría, elegida por Karunesh (31/12/2026). La lleva toda meditación sin «cover», hasta que tenga la suya.
+  // Al usar una por primera vez, sumar su portada, su miniatura y su quieta a SHELL en sw.js: antes no, para no descargar lo que nadie ve.
+  const base = (category, scene) => Object.freeze({ cover: `assets/base/${category}/portada.jpg`, artwork: `assets/base/${category}/miniatura-512.jpg`, scene });
+  const CATEGORY_COVERS = Object.freeze({
+    dormir: base('dormir', SCENES.espejo), estres: base('estres', SCENES.nubes), meditacion: base('meditacion', SCENES.amanecer), cosmica: base('cosmica', SCENES.portal)
+  });
+  const withCover = session => session.cover ? session : { ...CATEGORY_COVERS[session.category], ...session };
+  const withCovers = sessions => Object.freeze(Object.fromEntries(Object.entries(sessions).map(([id, session]) => [id, withCover(session)])));
+  const GUIDED_SESSIONS = withCovers({
     // number: número fijo que ve la persona («Meditación 02»). No se cambia ni se reutiliza, aunque cambie el orden de SERIES.
-    // cover: imagen apaisada sin texto para «Hoy» y la lista (el título lo escribe la app).
+    // cover: imagen apaisada sin texto para «Hoy» y la lista (el título lo escribe la app). Sin ella, la de su categoría (CATEGORY_COVERS).
     // scene: portada con movimiento (js/cover.js), en Hoy y al abrir la meditación. Las listas usan siempre cover. Ver SCENES.
     // credit: crédito de la foto, si su licencia lo exige (NASA, ESA, ESO). Se ve sobre la imagen y en «Sobre la app».
     // artwork: portada de 512×512 para la pantalla de bloqueo (Media Session). Sin ella se usa la de la marca.
@@ -114,7 +127,7 @@
   const FEATURES = Object.freeze({ suscripcion: false, regalos: false, novedades: false });
   // Solo se muestran las categorías con al menos una guiada.
   const activeCategories = sessions => [...new Set(Object.values(sessions).map(s => s.category))];
-  const api = { GUIDED_SESSIONS, SCENES, SERIES, SERIES_LENGTH, COLLECTIONS, BREATH, TOROID, SQUARE, NIGHT, BREATHS, FEATURES, activeCategories };
+  const api = { GUIDED_SESSIONS, SCENES, CATEGORY_COVERS, withCovers, SERIES, SERIES_LENGTH, COLLECTIONS, BREATH, TOROID, SQUARE, NIGHT, BREATHS, FEATURES, activeCategories };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Catalog = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

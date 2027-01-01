@@ -12,13 +12,23 @@
   const FILTERS = {
     todas: () => true,
     pendientes: (id, { heard }) => !heard.has(id),
-    favoritas: (id, { favorites }) => favorites.has(id)
+    favoritas: (id, { favorites }) => favorites.has(id),
+    descargadas: (id, { downloaded }) => downloaded.has(id)
   };
+  // Duraciones, en los mismos minutos enteros que dicen las tarjetas (wholeMinutes, en js/app.js): ninguna meditación queda en dos ni en medio.
+  const DURATIONS = Object.freeze([{ id: 'corta', name: 'Hasta 10 min', from: 0, to: 10 }, { id: 'media', name: '11 a 15 min', from: 11, to: 15 }, { id: 'larga', name: 'Más de 15 min', from: 16, to: Infinity }]);
+  const minutes = session => Math.max(1, Math.floor(Math.ceil(session.seconds) / 60));
+  const lasts = (session, id) => { const d = DURATIONS.find(x => x.id === id); return !d || (minutes(session) >= d.from && minutes(session) <= d.to); };
+  // Lo que se ofrece para filtrar. El tema es la categoría del catálogo, en el orden de order. Si todas son iguales, no hay nada que elegir.
+  function choices(sessions, order) {
+    const all = Object.values(sessions), some = list => list.length > 1 ? list : [];
+    return { durations: some(DURATIONS.filter(d => all.some(s => lasts(s, d.id)))), themes: some(order.filter(c => all.some(s => s.category === c))) };
+  }
   // sessions: catálogo por id. Devuelve los ids por número.
-  function select(sessions, { query = '', filter = 'todas', heard = new Set(), favorites = new Set() } = {}) {
+  function select(sessions, { query = '', filter = 'todas', duration = null, theme = null, heard = new Set(), favorites = new Set(), downloaded = new Set() } = {}) {
     const keep = FILTERS[filter] || FILTERS.todas;
     return Object.keys(sessions).sort((a, b) => sessions[a].number - sessions[b].number)
-      .filter(id => keep(id, { heard, favorites }) && matches(sessions[id], query));
+      .filter(id => keep(id, { heard, favorites, downloaded }) && (!theme || sessions[id].category === theme) && lasts(sessions[id], duration) && matches(sessions[id], query));
   }
   // Reparte los ids en sus series, según el número. Una meditación sin serie va al final: nunca queda escondida.
   function group(sessions, ids, collections) {
@@ -27,7 +37,7 @@
     if (rest.length) groups.push({ name: 'Otras', ids: rest });
     return groups.filter(g => g.ids.length);
   }
-  const api = { TOOLS_FROM, FILTERS, plain, matches, select, group };
+  const api = { TOOLS_FROM, FILTERS, DURATIONS, choices, plain, matches, select, group };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.Library = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

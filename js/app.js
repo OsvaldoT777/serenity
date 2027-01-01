@@ -72,8 +72,9 @@ function showView(name, { focus = true, scroll = 0 } = {}) {
   }
   const heading = view.querySelector('h1');
   document.title = `${name === HOME_VIEW ? 'Hoy' : heading.textContent} · ${BRAND.name}`;
-  if (name === 'guiadas' && shownFilter !== 'todas') drawGuided(); // lo recién escuchado sale de «Sin escuchar» al volver a entrar, no bajo el dedo
+  if (name === 'guiadas' && narrowed()) drawGuided(); // lo recién escuchado sale de «Sin escuchar» al volver a entrar, no bajo el dedo
   if (name === 'perfil') fitProfile();
+  if (name === 'sin-conexion') openOffline();
   scrollPage(scroll);
   // El foco va al título: el lector de pantalla anuncia dónde está y Tab sigue desde ahí.
   if (focus) heading.focus({ preventScroll:true });
@@ -140,7 +141,7 @@ const minutesLabel = n => n === 1 ? '1 minuto' : `${n} minutos`;
 const AUDIO_BASE = 'audio/';
 const ARTWORK = BRAND.artwork;
 // Meditaciones guiadas y orden de la serie: js/catalog.js.
-const { GUIDED_SESSIONS, SERIES_LENGTH, COLLECTIONS, BREATH, TOROID, SQUARE, NIGHT, BREATHS, FEATURES, activeCategories } = window.Catalog;
+const { GUIDED_SESSIONS, SERIES_LENGTH, COLLECTIONS, BREATH, TOROID, SQUARE, NIGHT, BREATHS, FEATURES } = window.Catalog;
 const { todayPlan } = window.Sequence;
 function sessionInfo(id) {
   const guided = GUIDED_SESSIONS[id];
@@ -407,7 +408,7 @@ function openPractice(id) {
   practiceId = id;
   reset(); updatePracticeNote();
   const guided = GUIDED_SESSIONS[id];
-  playerText.replaceChildren(...(guided.transcript ? [transcriptBlock(guided)] : []));
+  playerText.replaceChildren(...(offlineOn ? [downloads.line(id)] : []), ...(guided.transcript ? [transcriptBlock(guided)] : []));
   const heard = unfinishedPosition(current);
   if (heard) {
     resumeAt = heard; resetButton.hidden = false;
@@ -435,7 +436,7 @@ function play() {
   });
 }
 // Desde el teléfono bloqueado o los auriculares hace lo mismo que el botón: ya completa, empieza otra vez con su reloj en marcha; con una pregunta abierta, la cierra y sigue.
-function playFromLock() { if (!exitConfirm.hidden) { showConfirm(false); resumeAfterConfirm = false; } if (!running) play(); }
+function playFromLock() { if (!exitConfirm.hidden) { showConfirm(false); resumeAfterConfirm = false; } if (!running || player.paused) play(); } // «running» cambia un instante después de la pausa: se mira también el audio
 startButton.addEventListener('click', () => { if (running) player.pause(); else play(); });
 starControl.addEventListener('click', () => startButton.click());
 // Vuelve al principio y empieza a sonar: quien lo eligió no tiene que tocar «Comenzar».
@@ -490,6 +491,7 @@ player.addEventListener('error', () => {
   setRunningUI(false); clearTimeout(waitingTimer); waitingAudio = false; phase.textContent = '';
   if (!practiceRecorded) resumeAt = Math.max(resumeAt, lastPosition);
   status.textContent = resumeAt ? 'Se cortó el audio. Revisa tu conexión a internet y toca «Continuar»: la meditación sigue donde quedó.'
+    : navigator.onLine === false && guidedIds.some(downloads.has) ? 'Estás sin internet y esta meditación no está descargada. En Guiadas puedes ver cuáles sí.'
     : 'No pudimos cargar el audio de esta sesión. Revisa tu conexión a internet y vuelve a intentarlo en unos minutos.';
   startButton.textContent = resumeAt ? 'Continuar' : 'Comenzar'; starControl.setAttribute('aria-label', resumeAt ? 'Continuar' : 'Comenzar');
   loadedSrc = ''; // el próximo intento vuelve a pedir el archivo
@@ -560,10 +562,17 @@ function leaveToHome() {
 // Con la pantalla apagada el audio continúa; al volver, la página se pone al día.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && dialog.open) { render(); if (pendingCelebration) celebrate(); } });
 
+// Descargas para escuchar sin internet (sección 13). offlineOn: si este navegador puede guardarlas; en claude.ai, no.
+let offlineOn = null; // todavía no se sabe
+const downloads = window.Downloads.create({
+  items: () => window.Offline.offlineItems(window.Catalog, BREATHS.map(p => breath.of(p))),
+  onChange: () => { drawOffline(); if (shownFilter === 'descargadas' && currentView !== 'guiadas') drawGuided(); },
+  say: text => { document.querySelector('#offline-status').textContent = text; },
+  about: item => item.kind === 'guiada' ? minutesOf(item).replace(' ', '\u00a0') : ''
+});
+
 // ===== 6. Meditaciones guiadas =====
 const guidedItems = document.querySelector('#guided-items');
-const guidedFilter = document.querySelector('#guided-filter');
-let selectedCategory = null; // null = todas
 // Texto de la meditación, para leerla sin audio. El archivo se pide recién al abrirlo.
 function transcriptBlock(g) {
   const details = document.createElement('details'); details.className = 'guided-text';
@@ -609,7 +618,8 @@ function guidedCard(id) {
   const title = document.createElement('span'); title.className = 'guided-title'; title.textContent = g.title;
   const meta = document.createElement('span'); meta.className = 'guided-meta'; // la completa drawHeard
   const heard = document.createElement('span'); heard.className = 'guided-heard'; heard.dataset.heard = id;
-  text.append(number, title, meta, heard);
+  const saved = document.createElement('span'); saved.className = 'guided-saved'; saved.dataset.saved = id; saved.textContent = 'Descargada'; saved.hidden = !downloads.has(id);
+  text.append(number, title, meta, heard, saved);
   const icon = document.createElement('span'); icon.className = 'play-icon'; icon.setAttribute('aria-hidden', 'true');
   button.addEventListener('click', () => openPractice(id));
   if (!withTools) { button.append(art, text, icon); return button; }
@@ -647,7 +657,9 @@ function drawHeard(root) {
 const guidedIds = Library.select(GUIDED_SESSIONS);
 const withTools = Object.keys(GUIDED_SESSIONS).length >= Library.TOOLS_FROM;
 const guidedSearch = document.querySelector('#guided-search'), guidedShow = document.querySelector('#guided-show'), guidedFound = document.querySelector('#guided-found');
-let shownFilter = 'todas';
+let shownFilter = 'todas', shownDuration = null, shownTheme = null; // null = cualquiera
+const filtersOn = () => [shownDuration, shownTheme].filter(Boolean).length;
+const narrowed = () => shownFilter !== 'todas' || filtersOn() > 0;
 const heardIds = () => new Set(journeyState.log.map(e => e.s).filter(Boolean));
 function drawSetCount({ ids }, meta, heard) {
   const count = ids.filter(id => heard.has(id)).length;
@@ -665,11 +677,14 @@ function guidedSet({ name, ids }, open, heard) {
   summary.append(title, meta); set.append(summary, list); fill();
   return set;
 }
+function showAll() { guidedSearch.value = ''; shownFilter = 'todas'; shownDuration = shownTheme = null; drawGuided(); }
 function nothingFound(query) {
   const box = document.createElement('div'); box.className = 'stack';
   const all = document.createElement('button'); all.type = 'button'; all.className = 'secondary-button'; all.textContent = 'Ver todas';
-  all.addEventListener('click', () => { guidedSearch.value = ''; shownFilter = 'todas'; drawGuided(); guidedSearch.focus(); });
-  guidedFound.textContent = query ? `No encontramos «${query}». Prueba con otra palabra o con el número.`
+  all.addEventListener('click', () => { showAll(); guidedSearch.focus(); });
+  guidedFound.textContent = query ? `No encontramos «${query}»${narrowed() ? ' con lo que elegiste' : ''}. Prueba con otra palabra o con el número.`
+    : filtersOn() ? 'Ninguna meditación coincide con lo que elegiste.'
+    : shownFilter === 'descargadas' ? 'No tienes meditaciones descargadas.'
     : shownFilter === 'favoritas' ? 'Todavía no tienes favoritas. Toca el corazón de una meditación para guardarla aquí.'
     : 'Ya escuchaste todas.';
   box.append(all);
@@ -677,33 +692,51 @@ function nothingFound(query) {
 }
 function drawGuided() {
   const heard = heardIds(), query = guidedSearch.value.trim();
-  const ids = Library.select(GUIDED_SESSIONS, { query, filter: shownFilter, heard, favorites: new Set(journeyState.favorites) })
-    .filter(id => !selectedCategory || GUIDED_SESSIONS[id].category === selectedCategory);
-  const whole = !query && shownFilter === 'todas', sets = whole ? Library.group(GUIDED_SESSIONS, ids, COLLECTIONS) : [];
-  guidedFound.textContent = whole ? '' : `${ids.length} ${ids.length === 1 ? 'meditación' : 'meditaciones'}`;
+  if (shownFilter === 'descargadas' && !guidedIds.some(downloads.has)) shownFilter = 'todas'; // se quitaron todas: su botón ya no está
+  const ids = Library.select(GUIDED_SESSIONS, { query, filter: shownFilter, duration: shownDuration, theme: shownTheme, heard, favorites: new Set(journeyState.favorites), downloaded: new Set(guidedIds.filter(downloads.has)) });
+  const whole = !query && !narrowed(), sets = whole ? Library.group(GUIDED_SESSIONS, ids, COLLECTIONS) : [];
+  const count = `${ids.length} ${ids.length === 1 ? 'meditación' : 'meditaciones'}`, chosen = !filtersOn() ? [] : [shownFilter !== 'todas' && guidedShow.querySelector(`[data-show="${shownFilter}"]`).textContent, shownDuration && Library.DURATIONS.find(d => d.id === shownDuration).name, shownTheme && categories[shownTheme]].filter(Boolean);
+  guidedFound.textContent = whole ? '' : [count, ...chosen].join(' · ');
+  if (withTools && offlineOn) offlineLink.hidden = !whole && shownFilter !== 'descargadas'; // al buscar, los resultados quedan junto a lo que se eligió
+  drawFilters(ids.length ? `Ver ${count}` : 'Ver todas');
   if (sets.length > 1) {
     // Se abre la serie por la que va la persona: la primera con algo sin escuchar.
     const next = Math.max(0, sets.findIndex(set => set.ids.some(id => !heard.has(id))));
     guidedItems.replaceChildren(...sets.map((set, i) => guidedSet(set, i === next, heard)));
   } else guidedItems.replaceChildren(...(ids.length ? ids.map(guidedCard) : [nothingFound(query)]));
   drawHeard(guidedItems);
-  guidedFilter.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.category || null) === selectedCategory)));
-  guidedShow.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.show === shownFilter)));
+  guidedShow.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.show === shownFilter && !(shownFilter === 'todas' && filtersOn()))));
 }
 document.querySelector('#guided-tools').hidden = !withTools;
 guidedSearch.addEventListener('input', drawGuided);
 guidedSearch.addEventListener('keydown', event => { if (event.key === 'Enter') guidedSearch.blur(); }); // cierra el teclado del celular
-guidedShow.addEventListener('click', event => { const chip = event.target.closest('[data-show]'); if (chip) { shownFilter = chip.dataset.show; drawGuided(); } });
-const shownCategories = activeCategories(GUIDED_SESSIONS);
-if (shownCategories.length > 1) {
-  guidedFilter.append(...['', ...shownCategories].map(key => {
+guidedShow.addEventListener('click', event => { const chip = event.target.closest('[data-show]'); if (chip) { shownFilter = chip.dataset.show; if (shownFilter === 'todas') shownDuration = shownTheme = null; drawGuided(); } });
+// Duración y tema: un panel que se abre con «Filtrar». Solo aparece si hay algo que elegir. El tema es la categoría del catálogo.
+const filterButton = document.querySelector('#filter-button'), filterPanel = document.querySelector('#filter-panel'), filterDone = document.querySelector('#filter-done');
+function filterGroup(selector, all, options, choose) {
+  const group = document.querySelector(selector); group.hidden = !options.length;
+  if (options.length) group.append(...[{ id:'', name:all }, ...options].map(({ id, name }) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'option-chip'; b.dataset.category = key; b.textContent = key ? categories[key] : 'Todas';
-    b.addEventListener('click', () => { selectedCategory = key || null; drawGuided(); });
+    b.type = 'button'; b.className = 'option-chip'; b.dataset.value = id; b.textContent = name;
+    b.addEventListener('click', () => { choose(id || null); drawGuided(); });
     return b;
   }));
-  guidedFilter.hidden = false;
 }
+function drawFilters(action) {
+  const n = filtersOn(), open = !filterPanel.hidden;
+  filterButton.classList.toggle('on', n > 0); filterButton.lastElementChild.textContent = n ? `Filtrar · ${n}` : 'Filtrar';
+  filterDone.textContent = action; guidedShow.hidden = open; // de a una cosa por vez
+  for (const [group, value] of [['#filter-duration', shownDuration], ['#filter-theme', shownTheme]]) document.querySelectorAll(`${group} button`).forEach(b => b.setAttribute('aria-pressed', String((b.dataset.value || null) === value)));
+}
+function openFilters(open) { filterPanel.hidden = !open; filterButton.setAttribute('aria-expanded', String(open)); drawGuided(); }
+if (withTools) {
+  const { durations, themes } = Library.choices(GUIDED_SESSIONS, Object.keys(categories));
+  filterGroup('#filter-duration', 'Cualquiera', durations, id => { shownDuration = id; });
+  filterGroup('#filter-theme', 'Todos', themes.map(id => ({ id, name:categories[id] })), id => { shownTheme = id; });
+  filterButton.hidden = !durations.length && !themes.length;
+}
+filterButton.addEventListener('click', () => openFilters(filterPanel.hidden));
+filterDone.addEventListener('click', () => { if (!guidedItems.querySelector('.guided-item')) showAll(); openFilters(false); filterButton.focus({ preventScroll:true }); });
 
 // ===== 6b. Respiraciones guiadas: «Respira con la luz», «Flujo toroidal», «Equilibrio cuadrado» y «Pausa nocturna» (js/breath.js) =====
 const breath = window.Breath.create(BREATHS, {
@@ -1123,7 +1156,7 @@ eraseButton.addEventListener('click', () => {
   try { [...allStorageKeys(), 'app-meditacion.install-dismissed', 'app-meditacion.portada.v1', window.Cover.PAUSED, UNFINISHED_STORAGE, UNFINISHED_BEFORE, ...Object.values(window.Breath.STORAGE)].forEach(key => localStorage.removeItem(key)); } catch { /* sin almacenamiento */ }
   journeyState = cleanProfile(null);
   breath.forget(); breathDraws.forEach(draw => draw()); window.Cover.forget(); // también lo que esta página tenía en memoria
-  window.Offline.removeDownloads().catch(() => {}).then(() => drawOffline());
+  downloads.removeAll();
   drawProfile(); drawGuided();
   resetErase();
   closeBackup();
@@ -1175,63 +1208,80 @@ document.querySelector('#install-dismiss').addEventListener('click', () => {
   installHint.hidden = true; $('#hoy-title').focus({ preventScroll:true });
 });
 
-// ===== 13. Escuchar sin conexión: service worker + descarga de audios (js/offline.js) =====
-const Offline = window.Offline;
-const offlineLink = document.querySelector('#offline-link'); // se muestra solo si el navegador puede guardar los audios
-const offlineText = document.querySelector('#offline-text');
-const offlineStatusEl = document.querySelector('#offline-status');
-const offlineDownload = document.querySelector('#offline-download');
-const offlineRemove = document.querySelector('#offline-remove');
-// Se arma cada vez: incluye el sonido y el ritmo elegidos en cada respiración.
-const offlineList = () => Offline.offlineFiles(window.Catalog, BREATHS.map(p => breath.of(p)));
-let offlineBusy = false;
-async function drawOffline(message) {
-  if (offlineBusy || offlineLink.hidden) return;
-  const { saved, missing } = await Offline.offlineStatus(offlineList());
-  offlineRemove.hidden = !saved.length;
-  offlineDownload.hidden = !missing.length;
-  if (!missing.length) {
-    offlineText.textContent = 'Las meditaciones están guardadas en este dispositivo. De cada respiración se guardan el sonido y el ritmo que tienes elegidos.';
-    offlineStatusEl.textContent = message || '';
-    return;
-  }
-  offlineDownload.textContent = saved.length ? `Descargar las que faltan (${missing.length})` : 'Descargar meditaciones';
-  offlineText.textContent = saved.length
-    ? 'Hay audios que todavía no están en este dispositivo: una meditación nueva, o un sonido o ritmo que elegiste después.'
-    : 'Descarga las meditaciones a este dispositivo para practicar sin internet.';
-  offlineStatusEl.textContent = message || '';
-  if (!message) {
-    const bytes = await Offline.remoteSize(missing);
-    if (!offlineBusy) offlineStatusEl.textContent = bytes ? `Ocupan unos ${Offline.formatMB(bytes)}. Conviene descargarlas con wifi.` : 'Conviene descargarlas con wifi.';
-  }
+// ===== 13. Escuchar sin conexión: service worker + descarga de audios (js/offline.js y js/downloads.js) =====
+const offlineLink = document.querySelector('#offline-link'), offlineLists = document.querySelector('#offline-lists'), offlineText = document.querySelector('#offline-text'), offlineRemove = document.querySelector('#offline-remove');
+const offlineNote = document.querySelector('#guided-offline');
+// Las filas se arman al entrar: una recién descargada no salta a otro lugar bajo el dedo.
+function offlineGroup(name, ids) {
+  const section = document.createElement('section'), title = document.createElement('h2'), rows = document.createElement('ul');
+  title.className = 'label'; title.textContent = name; rows.className = 'card download-list'; rows.append(...ids.map(downloads.row));
+  section.className = 'stack'; section.append(title, rows);
+  return section;
 }
-offlineDownload.addEventListener('click', async () => {
-  const { missing } = await Offline.offlineStatus(offlineList());
-  offlineBusy = true; offlineDownload.disabled = true; offlineRemove.disabled = true;
-  let message = '';
-  try {
-    await Offline.downloadFiles(missing, (done, total) => { offlineStatusEl.textContent = `Descargando ${done} de ${total}…`; });
-    message = 'Listo. Ya puedes practicar sin internet.';
-  } catch {
-    message = 'No se pudo completar la descarga. Revisa tu conexión y vuelve a intentarlo: lo ya descargado se conserva.';
-  }
-  offlineBusy = false; offlineDownload.disabled = false; offlineRemove.disabled = false;
-  await drawOffline(message);
-  (offlineDownload.hidden ? offlineRemove : offlineDownload).focus();
-});
+// Con varias series, cada una espera plegada: sus filas, y el peso de cada audio, se piden recién al abrirla.
+function offlineSet({ name, ids }, open) {
+  const set = document.createElement('details'), summary = document.createElement('summary'), title = document.createElement('h3'), meta = document.createElement('span');
+  set.className = 'guided-set'; set.open = open; title.textContent = name; meta.className = 'guided-meta'; meta.textContent = `${ids.length} ${ids.length === 1 ? 'meditación' : 'meditaciones'}`;
+  const fill = () => { if (!set.open || set.querySelector('ul')) return; const rows = document.createElement('ul'); rows.className = 'card download-list'; rows.append(...ids.map(downloads.row)); set.append(rows); };
+  summary.append(title, meta); set.append(summary); set.addEventListener('toggle', fill); fill();
+  return set;
+}
+async function openOffline() {
+  if (offlineOn === null) return; // se vuelve a llamar apenas se sabe
+  if (!offlineOn) { offlineText.textContent = 'Este navegador no permite guardar audios aquí. Abre la app en Safari o en Chrome para descargarlos.'; return; }
+  downloads.forgetErrors();
+  await window.Offline.removeUnused(downloads.items()).catch(() => {});
+  await downloads.refresh();
+  const has = downloads.has, mine = withTools ? guidedIds.filter(has) : [], others = guidedIds.filter(id => !mine.includes(id)), sets = Library.group(GUIDED_SESSIONS, others, COLLECTIONS);
+  const blocks = [];
+  if (mine.length) blocks.push(offlineGroup('En este dispositivo', mine));
+  if (sets.length > 1) {
+    const box = document.createElement('section'), title = document.createElement('h2'); title.className = 'label'; title.textContent = 'Para descargar'; box.className = 'stack';
+    box.append(title, ...sets.map((set, i) => offlineSet(set, i === 0))); blocks.push(box);
+  } else if (others.length) blocks.push(offlineGroup(mine.length ? 'Para descargar' : 'Meditaciones guiadas', others));
+  blocks.push(offlineGroup('Respiraciones', BREATHS.map(b => b.id)));
+  offlineLists.replaceChildren(...blocks);
+  $('#offline-ios').hidden = !isIOS() || isStandalone();
+}
+let removingAll = false;
+function drawOffline() {
+  const bytes = downloads.savedBytes(), count = downloads.count();
+  offlineText.textContent = bytes ? `${count ? `${count} ${count === 1 ? 'descargada' : 'descargadas'}. ` : ''}${count === 1 ? 'Ocupa' : 'Ocupan'} ${window.Offline.formatMB(bytes)} en este dispositivo.`
+    : 'Descarga las que quieras escuchar sin internet. Conviene hacerlo con wifi.';
+  offlineRemove.hidden = count < 2; offlineRemove.textContent = removingAll ? 'Sí, quitar todas' : 'Quitar todas las descargas';
+  offlineRemove.classList.toggle('asking', removingAll);
+  document.querySelectorAll('[data-saved]').forEach(el => { el.hidden = !downloads.has(el.dataset.saved); });
+  guidedShow.querySelector('[data-show="descargadas"]').hidden = !guidedIds.some(downloads.has);
+  drawConnection();
+}
+// Sin internet, Guiadas dice cuáles se pueden escuchar.
+function drawConnection() {
+  offlineNote.hidden = !offlineOn || navigator.onLine !== false;
+  offlineNote.textContent = offlineNote.hidden ? '' : guidedIds.some(downloads.has) ? 'Estás sin internet. Puedes escuchar las que dicen «Descargada».' : 'Estás sin internet. Cuando vuelva la conexión podrás escucharlas, y descargar las que quieras tener siempre.';
+}
+['online', 'offline'].forEach(type => window.addEventListener(type, drawConnection));
 offlineRemove.addEventListener('click', async () => {
-  await Offline.removeDownloads();
-  await drawOffline('Se borraron las descargas de este dispositivo.');
-  offlineDownload.focus();
+  if (!removingAll) { removingAll = true; drawOffline(); window.Downloads.askedBy(offlineRemove, () => { removingAll = false; drawOffline(); }); return; }
+  removingAll = false; await downloads.removeAll();
+  document.querySelector('#offline-status').textContent = 'Se quitaron todas las descargas de este dispositivo.';
+  await openOffline(); $('#offline-title').focus({ preventScroll:true }); scrollPage(0);
 });
-offlineLink.addEventListener('click', () => { drawOffline(); }); // lo elegido en las respiraciones pudo cambiar
+function noOffline() { offlineOn = false; if (currentView === 'sin-conexion') openOffline(); }
 // Sin service worker (navegador viejo, archivo abierto sin servidor o vista previa) la opción queda oculta.
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   navigator.serviceWorker.register('sw.js')
     .then(() => navigator.serviceWorker.ready)
-    .then(() => { if (Offline.supported()) { offlineLink.hidden = false; drawOffline(); } })
-    .catch(() => { /* registro rechazado: la web sigue funcionando en línea */ });
-}
+    .then(async () => {
+      if (!window.Offline.supported()) throw new Error('sin almacenamiento');
+      await downloads.refresh();
+      if (!downloads.isReady()) throw new Error('guardado bloqueado');
+      offlineOn = true; offlineLink.hidden = false;
+      if (withTools) guidedFound.before(offlineLink); // con la lista larga, al final no se encontraría
+      if (dialog.open) playerText.prepend(downloads.line(practiceId)); // se abrió antes de saberlo
+      drawConnection(); if (currentView === 'sin-conexion') await openOffline();
+    })
+    .catch(noOffline); // la web sigue funcionando en línea
+} else noOffline();
 
 // Después de la portada se empieza siempre en Hoy, aunque la dirección haya quedado en otra pantalla: ahí está lo que quedó a medias.
 const first = entered ? HOME_VIEW : viewFromHash();
